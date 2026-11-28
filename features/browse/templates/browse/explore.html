@@ -29,6 +29,9 @@
     Báo cáo ngày {{ page.run.day|date:"d/m/Y" }}{% if page.window_start %} · số tăng star theo lịch sử GitHub, ngày UTC {{ page.window_start|date:"d/m" }}–{{ page.run.window_end|date:"d/m" }}{% endif %}
   </p>
 {% endif %}
+{% if filters.window != default_window %}
+  <p class="muted small">Danh sách vẫn chọn theo luật {{ default_window }} ngày; đang so sánh và sắp theo {{ filters.window }} ngày.</p>
+{% endif %}
 
 <section class="card">
   <form method="get" action="{% url 'browse:explore' %}" class="filter-form browse-filters" data-autosubmit data-clean-query>
@@ -47,6 +50,12 @@
         <label for="id_sort">Sắp theo</label>
         <select id="id_sort" name="sort">
           {% for value, label in sorts.items %}<option value="{{ value }}"{% if value == page.sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="id_window">So sánh trong</label>
+        <select id="id_window" name="window">
+          {% for days in windows %}<option value="{{ days }}"{% if days == filters.window %} selected{% endif %}>{{ days }} ngày</option>{% endfor %}
         </select>
       </div>
       <button type="submit">Lọc</button>

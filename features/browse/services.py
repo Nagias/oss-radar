@@ -62,7 +62,7 @@ class BrowseRow:
     repository: Repository
     labels: taxonomy.RepoLabels | None
     scores: scoring.RepoScores
-    gain_7d: int | None
+    gain: int | None  # số tăng theo mốc đang chọn (7 / 14 / 30 ngày); chưa xác minh thì trống
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,7 +149,9 @@ def explore(filters: BrowseFilters) -> ExplorePage:
             languages=whole.languages,
         )
     kind = rising.KIND_TRENDING if filters.tab == TAB_TRENDING else rising.KIND_RISING
-    latest_rows = rising.latest_report_rows(kind, _filtered(filters, Repository.objects.all()))
+    latest_rows = rising.latest_report_rows(
+        kind, _filtered(filters, Repository.objects.all()), window=filters.window
+    )
     rows = _visible(latest_rows.rows, filters)
     hidden = len(latest_rows.rows) - len(rows)
     counts = _report_counts(filters, kind, rows)
@@ -189,7 +191,7 @@ def browse(filters: BrowseFilters) -> BrowsePage:
             repository=repo,
             labels=labels.get(repo.pk),
             scores=scores[repo.pk],
-            gain_7d=getattr(repo, "latest_gain", None),
+            gain=getattr(repo, "latest_gain", None),
         )
         for repo in shown
     ]
@@ -247,9 +249,16 @@ def active_chips(filters: BrowseFilters) -> list[Chip]:
         add("Chưa phân loại", "unclassified")
     if filters.show_suspicious:
         add("Hiện cả repo nghi star giả", "show_suspicious")
+    if filters.window != f.DEFAULT_WINDOW:
+        add(f"So sánh {filters.window} ngày", "window")
     if filters.scan is not None:
         add(f"Lần quét #{filters.scan}", "scan")
     return chips
+
+
+def sort_choices(filters: BrowseFilters) -> dict[str, str]:
+    """Các cách sắp của tab đang xem, tên ghi đúng mốc so sánh ("Tăng 14 ngày")."""
+    return {key: f.sort_label(key, filters.window) for key in f.TAB_SORTS[filters.tab]}
 
 
 def has_more_filters(filters: BrowseFilters) -> bool:
@@ -291,10 +300,14 @@ def _number(value: int) -> str:
 
 
 def _sorted_rows(rows: list[rising.RisingRow], sort: str) -> list[rising.RisingRow]:
-    """Sắp ổn định: hoà thì giữ thứ tự tăng nhiều trước mà `latest_report_rows` đã có."""
+    """Sắp ổn định: hoà thì giữ thứ tự tăng nhiều trước mà `latest_report_rows` đã có.
+
+    "Tăng" và "% tăng" theo mốc đang chọn (`window_gain`, `window_percent`); dòng chưa có số cho
+    mốc đó xếp cuối.
+    """
     keys: dict[str, Callable[[rising.RisingRow], float]] = {
-        "gain": lambda row: -row.check.gain_7d,
-        "percent": lambda row: -(row.growth_percent or 0.0),
+        "gain": lambda row: -(row.window_gain if row.window_gain is not None else -1),
+        "percent": lambda row: -(row.window_percent or 0.0),
         SORT_STARS: lambda row: -row.check.stars,
         "quality": lambda row: -row.scores.quality.total,
         "potential": lambda row: -(row.scores.potential.total if row.scores.potential else 0),
@@ -388,7 +401,7 @@ def _report_counts(
 
 def _annotated_filtered(filters: BrowseFilters) -> QuerySet[Repository]:
     repos: QuerySet[Repository] = scoring.with_cached_scores(Repository.objects.all()).annotate(
-        latest_gain=rising.latest_gain_subquery()
+        latest_gain=rising.latest_gain_subquery(filters.window)
     )
     repos = _filtered(filters, repos)
     if not filters.show_suspicious:
@@ -465,7 +478,7 @@ def summary(filters: BrowseFilters) -> str:
     """Tóm tắt một dòng: tab, các ô lọc đang bật, cách sắp nếu khác mặc định."""
     parts = [TABS[filters.tab], *(chip.label for chip in active_chips(filters))]
     if filters.effective_sort != f.TAB_SORTS[filters.tab][0]:
-        parts.append(f"sắp theo {f.SORT_LABELS[filters.effective_sort].lower()}")
+        parts.append(f"sắp theo {f.sort_label(filters.effective_sort, filters.window).lower()}")
     return " · ".join(parts)
 
 

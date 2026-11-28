@@ -6,7 +6,6 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from features.browse import services
-from features.browse.filters import SORT_LABELS, TAB_SORTS
 from features.browse.forms import BrowseForm, SavedViewForm
 from features.browse.models import SavedView
 from features.rising import services as rising
@@ -42,7 +41,9 @@ def explore(request: HttpRequest) -> HttpResponse:
         "filters": filters,
         "page": page,
         "tabs": services.tab_links(filters),
-        "sorts": {key: SORT_LABELS[key] for key in TAB_SORTS[filters.tab]},
+        "sorts": services.sort_choices(filters),
+        "windows": rising.WINDOWS,
+        "default_window": rising.WINDOW_DAYS,
         "chips": services.active_chips(filters),
         "filters_open": services.has_more_filters(filters),
         "save": services.save_state(filters),

@@ -106,7 +106,7 @@
             <th class="num">#</th><th>Repo</th>
             <th class="num">Tiềm năng</th><th class="num">Chất lượng</th><th class="num">Nghi star giả</th>
             <th>Ngôn ngữ</th><th class="num">Star</th>
-            <th class="num">+1 ngày</th><th class="num">+7 ngày</th><th class="num">+30 ngày</th>
+            <th class="num">+1 ngày</th><th class="num">+7 ngày</th><th class="num">+14 ngày</th><th class="num">+30 ngày</th>
             <th class="num">Tăng 7 ngày</th><th class="num">Tuổi repo</th><th>30 ngày qua</th>
           </tr>
         </thead>
@@ -129,6 +129,7 @@
               <td class="num">{{ row.check.stars|intcomma }}</td>
               <td class="num">{% if row.check.gain_1d is not None %}+{{ row.check.gain_1d|intcomma }}{% else %}—{% endif %}</td>
               <td class="num"><strong>+{{ row.check.gain_7d|intcomma }}</strong></td>
+              <td class="num">{% if row.check.gain_14d is not None %}+{{ row.check.gain_14d|intcomma }}{% else %}—{% endif %}</td>
               <td class="num">{% if row.check.gain_30d is not None %}+{{ row.check.gain_30d|intcomma }}{% else %}—{% endif %}</td>
               <td class="num">{% if row.growth_percent is not None %}+{{ row.growth_percent|floatformat:"0" }}%{% else %}—{% endif %}</td>
               <td class="num">{{ row.age_days|intcomma }} ngày</td>

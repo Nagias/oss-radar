@@ -67,6 +67,9 @@ class RisingRow:
     reason: str
     scores: scoring.RepoScores
     labels: taxonomy.RepoLabels | None  # None = chưa phân loại
+    # Số tăng và % tăng theo mốc người xem chọn (7 / 14 / 30 ngày, trang Khám phá); mặc định 7.
+    window_gain: int | None = None
+    window_percent: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,13 +212,21 @@ class LatestRows:
     window_start: date | None = None
 
 
-def latest_report_rows(kind: str, repositories: QuerySet[Repository] | None = None) -> LatestRows:
+def latest_report_rows(
+    kind: str,
+    repositories: QuerySet[Repository] | None = None,
+    *,
+    window: int = growth.WINDOW_DAYS,
+) -> LatestRows:
     """Dòng `kind` ("trending" / "rising") của báo cáo mới nhất, chỉ repo thuộc `repositories`.
 
     Trending lấy mọi dòng `is_trending` (cả repo nhỏ tăng ≥ 200 star); rising lấy dòng `is_rising`.
     Điểm tính kèm số tăng (như `daily_report`) để mức nghi star giả có cả tín hiệu "dồn một ngày".
     "Mới": cùng loại mà không có trong báo cáo liền trước. Số câu truy vấn không phụ thuộc số dòng.
+    `window`: mốc của `window_gain` / `window_percent` và `window_start` — chỉ để xem và sắp, tập
+    dòng vẫn chọn theo luật 7 ngày.
     """
+    _check_window(window)
     run = latest_report_run()
     if run is None:
         return LatestRows(run=None, rows=[], unverified_count=0)
@@ -252,27 +263,43 @@ def latest_report_rows(kind: str, repositories: QuerySet[Repository] | None = No
             reason=_trending_reason(check) if trending else None,
             scores=scores[check.repository_id],
             labels=labels.get(check.repository_id),
+            window=window,
         )
         for check in chosen
     ]
-    window_start = (
-        None if run.window_end is None else run.window_end - timedelta(days=growth.WINDOW_DAYS - 1)
-    )
+    window_start = None if run.window_end is None else run.window_end - timedelta(days=window - 1)
     return LatestRows(
         run=run, rows=rows, unverified_count=unverified_count, window_start=window_start
     )
 
 
-def latest_gain_subquery() -> Subquery:
-    """Biểu thức cho `annotate`: star tăng 7 ngày (lịch sử chính thức) ở lần xét gần nhất của repo.
+def latest_gain_subquery(window: int = growth.WINDOW_DAYS) -> Subquery:
+    """Biểu thức cho `annotate`: star tăng `window` ngày (lịch sử chính thức) ở lần xét gần nhất.
 
     Repo chưa từng được xác minh thì trống.
     """
+    _check_window(window)
     return Subquery(
         RisingCheck.objects.filter(repository=OuterRef("pk"), source=RisingCheck.Source.HISTORY)
         .order_by("-daily_run__day", "-pk")
-        .values("gain_7d")[:1]
+        .values(_GAIN_FIELDS[window])[:1]
     )
+
+
+# Cột lưu số tăng của từng mốc (ánh xạ cố định, không ghép tên cột từ dữ liệu người xem).
+_GAIN_FIELDS = {7: "gain_7d", 14: "gain_14d", 30: "gain_30d"}
+
+
+def _check_window(window: int) -> None:
+    if window not in growth.WINDOWS:
+        raise ValueError(f"Mốc so sánh phải là một trong {growth.WINDOWS}, nhận {window}")
+
+
+def window_gain(check: RisingCheck, window: int) -> int | None:
+    """Số tăng của dòng xét theo mốc `window` (trống nếu dòng chưa có số cho mốc đó)."""
+    _check_window(window)
+    gains = {7: check.gain_7d, 14: check.gain_14d, 30: check.gain_30d}
+    return gains[window]
 
 
 def latest_report_run() -> DailyRun | None:
@@ -333,13 +360,17 @@ def _rising_row(
     reason: str | None,
     scores: scoring.RepoScores,
     labels: taxonomy.RepoLabels | None,
+    window: int = growth.WINDOW_DAYS,
 ) -> RisingRow:
     """`reason=None`: dòng "Vì sao có mặt" theo ngưỡng rising mặc định."""
     repository = check.repository
     # Tuổi tính tới ngày của lượt (không phải hôm nay): xem lại báo cáo cũ vẫn khớp cờ
     # "Repo rất mới".
     age_days = (run.day - timezone.localdate(repository.gh_created_at)).days
+    gain = window_gain(check, window)
     return RisingRow(
+        window_gain=gain,
+        window_percent=None if gain is None else growth.growth_percent(check.stars, gain),
         check=check,
         repository=repository,
         is_new_entry=is_new_entry,

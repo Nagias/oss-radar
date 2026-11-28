@@ -1,0 +1,1 @@
+{% load humanize %}{% comment %}Một ô số tăng. Biến: gain (số hoặc None), days (mốc của ô), filters (mốc đang chọn: in đậm).{% endcomment %}<td class="num">{% if gain is None %}—{% elif days == filters.window %}<strong>+{{ gain|intcomma }}</strong>{% else %}+{{ gain|intcomma }}{% endif %}</td>
