@@ -7,12 +7,18 @@ class RepoClassification(models.Model):
     """Lần phân loại gần nhất của một repo: lý do, model, phiên bản — để kiểm lại và gọi lại.
 
     `fingerprint` là dấu vân tay của đầu vào (mô tả, topics, ngôn ngữ): đổi thì phân loại lại.
+    `source`: ai gắn (F-010) hay luật từ khoá gắn (F-013). Luật không ghi đè nhãn AI; AI được ghi đè
+    nhãn luật. Dòng của luật có `prompt_version = 0` để `classify --reclassify` giao lại cho AI.
     """
+
+    class Source(models.TextChoices):
+        AI = "ai", "AI"
+        RULE = "rule", "Luật từ khoá"
 
     repository = models.OneToOneField(
         Repository, on_delete=models.CASCADE, related_name="classification"
     )
-    reason = models.CharField("Từ khoá khiến AI xếp như vậy", max_length=200, blank=True)
+    reason = models.CharField("Từ khoá khiến AI / luật xếp như vậy", max_length=200, blank=True)
     model = models.CharField("Model AI", max_length=100)
     prompt_version = models.PositiveSmallIntegerField("Phiên bản prompt")
     taxonomy_version = models.PositiveSmallIntegerField("Phiên bản bộ nhóm")
@@ -20,6 +26,11 @@ class RepoClassification(models.Model):
     classified_at = models.DateTimeField("Phân loại lúc")
     # Lần gần nhất đã kiểm dấu vân tay (repo được quét lại sau mốc này thì xét lại mô tả có đổi).
     checked_at = models.DateTimeField("Kiểm dấu vân tay lúc", null=True, blank=True)
+    source = models.CharField(
+        "Ai gắn nhãn", max_length=10, choices=Source.choices, default=Source.AI, db_index=True
+    )
+    # Phiên bản `keywords.toml` lúc luật gắn nhãn (trống với nhãn AI): đổi thì luật xét lại.
+    rules_version = models.PositiveSmallIntegerField("Phiên bản bộ từ khoá", null=True, blank=True)
 
     class Meta:
         verbose_name = "phân loại repo"

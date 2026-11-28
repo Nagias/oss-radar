@@ -616,12 +616,22 @@ class _DailyRunner:
     # --- Bước 5: phân loại repo của lượt bằng AI (F-010) ---------------------------------------
 
     def _classify(self) -> None:
-        """Gắn nhãn cho repo của lượt (rising star trước). Chưa có khoá AI thì bỏ qua.
+        """Gắn nhãn: luật từ khoá cho cả kho (F-013), rồi AI cho repo của lượt luật chưa xếp được.
 
-        Chỉ làm giàu dữ liệu (nguyên tắc 8): hỏng gì (9router tắt, khoá sai, bấm Dừng, đang có lần
-        phân loại khác) cũng ghi chú rồi đi tiếp lập báo cáo. Hết ngân sách không phải lỗi: phần còn
-        lại do việc định kỳ phân loại dần.
+        Luật chạy trước chỗ kiểm khoá AI: không có AI thì repo mới vẫn có nhãn. AI chỉ làm giàu dữ
+        liệu (nguyên tắc 8): hỏng gì (9router tắt, khoá sai, bấm Dừng, đang có lần phân loại khác)
+        cũng ghi chú rồi đi tiếp lập báo cáo. Hết ngân sách không phải lỗi: phần còn lại do việc
+        định kỳ phân loại dần.
         """
+        self._check_in()
+        ruled = taxonomy.apply_rule_labels()
+        logger.info(
+            "Lượt hằng ngày #%s: luật gắn nhãn %s repo, bỏ %s, %s repo luật không xếp được",
+            self.run_id,
+            ruled.labelled,
+            ruled.removed,
+            ruled.unplaced,
+        )
         self._check_in()
         if llm_configured():
             self._classify_repos()

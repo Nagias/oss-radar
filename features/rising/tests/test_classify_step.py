@@ -3,6 +3,7 @@
 Bước phân loại chỉ làm giàu dữ liệu: hỏng gì cũng ghi chú rồi lập báo cáo (nguyên tắc 8).
 """
 
+from dataclasses import replace
 from datetime import timedelta
 from typing import Any
 
@@ -16,6 +17,7 @@ from features.rising import _common, services
 from features.rising.models import DailyRun, WatchQuery
 from features.rising.tests.conftest import UseFake, days_ago, history, item, snapshot
 from features.taxonomy import services as taxonomy
+from features.taxonomy.keywords import load_keywords
 from features.taxonomy.models import ClassifyRun, RepoClassification
 from tests.factories import make_github_repo
 from tests.fakes import LLM_CHAT_URL, FakeLlm
@@ -68,6 +70,14 @@ def run_daily_now() -> DailyRun:
 
 def labelled_ids() -> set[int]:
     return set(RepoClassification.objects.values_list("repository__github_id", flat=True))
+
+
+@pytest.fixture(autouse=True)
+def _rules_place_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    """File này kiểm đường AI: bộ từ khoá rỗng để luật không xếp repo nào (repo giả dựng từ một repo
+    AI Agent thật, luật sẽ xếp hết). Phần luật trong lượt hằng ngày ở `test_rule_step.py`."""
+    empty = replace(load_keywords(), aspects={}, audience={})
+    monkeypatch.setattr(taxonomy, "load_keywords", lambda: empty)
 
 
 # --- Bước phân loại trong lượt ----------------------------------------------------------------

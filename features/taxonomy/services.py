@@ -1,4 +1,5 @@
-"""Nghiệp vụ phân loại repo bằng AI (F-010). Tính năng khác chỉ gọi các hàm ở đây.
+"""Nghiệp vụ phân loại repo bằng AI (F-010) và bằng luật từ khoá (F-013). Tính năng khác chỉ gọi
+các hàm ở đây.
 
 AI chỉ gắn nhãn trong bộ nhóm (`categories.toml`), không đánh giá, không tạo số liệu. Mỗi lô gọi
 AI được lưu ngay khi có kết quả: hỏng giữa chừng (hết ngân sách, 9router tắt, bấm Dừng) không mất
@@ -70,6 +71,7 @@ class RepoLabels:
     audience: tuple[Category, ...]
     aspects: tuple[Category, ...]
     reason: str
+    by_rule: bool = False  # True = luật từ khoá gắn (F-013), False = AI gắn
 
 
 @dataclass(slots=True)
@@ -314,15 +316,14 @@ def labels_for(repository_ids: Iterable[int]) -> dict[int, RepoLabels]:
     """Nhãn của các repo đã phân loại, theo `Repository.pk`. Repo chưa phân loại thì vắng mặt."""
     ids = sorted(set(repository_ids))
     taxonomy = load_taxonomy()
-    reasons: dict[int, str] = {}
+    reasons: dict[int, tuple[str, str]] = {}
     codes: dict[int, list[tuple[str, str]]] = {}
     for start in range(0, len(ids), _IN_BATCH):
         chunk = ids[start : start + _IN_BATCH]
-        reasons.update(
-            RepoClassification.objects.filter(repository_id__in=chunk).values_list(
-                "repository_id", "reason"
-            )
-        )
+        for repository_id, reason, source in RepoClassification.objects.filter(
+            repository_id__in=chunk
+        ).values_list("repository_id", "reason", "source"):
+            reasons[repository_id] = (reason, source)
         for repository_id, axis, code in (
             RepoLabel.objects.filter(repository_id__in=chunk)
             .order_by("pk")
@@ -330,12 +331,13 @@ def labels_for(repository_ids: Iterable[int]) -> dict[int, RepoLabels]:
         ):
             codes.setdefault(repository_id, []).append((axis, code))
     result: dict[int, RepoLabels] = {}
-    for repository_id, reason in reasons.items():
+    for repository_id, (reason, source) in reasons.items():
         pairs = codes.get(repository_id, [])
         result[repository_id] = RepoLabels(
             audience=_categories(taxonomy.category, pairs, RepoLabel.Axis.AUDIENCE),
             aspects=_categories(taxonomy.category, pairs, RepoLabel.Axis.ASPECTS),
             reason=reason,
+            by_rule=source == RepoClassification.Source.RULE,
         )
     return result
 
@@ -428,6 +430,60 @@ class RuleComparison:
 def rule_labels(repo: Repository) -> Labels | None:
     """Nhãn của một repo theo bộ từ khoá hiện hành; None khi luật không xếp được."""
     return classify_by_rules(_for_prompt(repo), load_keywords(), load_taxonomy())
+
+
+@dataclass(frozen=True, slots=True)
+class RuleOutcome:
+    labelled: int  # repo luật vừa gắn nhãn (mới, hoặc gắn lại vì repo / bộ từ khoá đổi)
+    removed: int  # nhãn của luật bị bỏ vì repo không còn khớp từ khoá nào
+    unplaced: int  # repo chưa có nhãn mà luật không xếp được (vẫn ở "Chưa phân loại")
+
+
+def apply_rule_labels(*, among: QuerySet[Repository] | None = None) -> RuleOutcome:
+    """Gói 1b của bộ luật (F-013): luật từ khoá ghi nhãn cho repo chưa có nhãn AI. Không gọi mạng.
+
+    - Chỉ xét repo chưa có nhãn, và repo có nhãn do luật gắn mà mô tả / topics / ngôn ngữ hoặc bộ
+      từ khoá đã đổi. Nhãn AI không bao giờ bị luật ghi đè.
+    - Luật không xếp được thì **không ghi gì** (và bỏ nhãn cũ của luật nếu có): repo nằm ở "Chưa
+      phân loại", AI (khi có) còn thấy nó.
+    - Không đụng `ClassifyMiss`, không mở `ClassifyRun` (không tốn lượt gọi AI).
+    """
+    keywords = load_keywords()
+    taxonomy = load_taxonomy()
+    repos = (among if among is not None else Repository.objects.all()).filter(
+        Q(classification__isnull=True) | Q(classification__source=RepoClassification.Source.RULE)
+    )
+    to_write: list[tuple[Repository, Labels]] = []
+    to_remove: list[int] = []
+    unplaced = 0
+    for repo in repos.select_related("classification").order_by("pk"):
+        previous: RepoClassification | None = getattr(repo, "classification", None)
+        if (
+            previous is not None
+            and previous.rules_version == keywords.version
+            and previous.fingerprint == _fingerprint(repo)
+        ):
+            continue
+        labels = classify_by_rules(_for_prompt(repo), keywords, taxonomy)
+        if labels is not None:
+            to_write.append((repo, labels))
+            continue
+        unplaced += 1
+        if previous is not None:
+            to_remove.append(repo.pk)
+    now = timezone.now()
+    for start in range(0, len(to_write), _IN_BATCH):
+        with transaction.atomic():
+            for repo, labels in to_write[start : start + _IN_BATCH]:
+                _save_rule_labels(repo, labels, keywords_version=keywords.version, now=now)
+    for start in range(0, len(to_remove), _IN_BATCH):
+        chunk = to_remove[start : start + _IN_BATCH]
+        with transaction.atomic():
+            RepoLabel.objects.filter(repository_id__in=chunk).delete()
+            RepoClassification.objects.filter(
+                repository_id__in=chunk, source=RepoClassification.Source.RULE
+            ).delete()
+    return RuleOutcome(labelled=len(to_write), removed=len(to_remove), unplaced=unplaced)
 
 
 def compare_rules_with_ai() -> RuleComparison:
@@ -524,23 +580,45 @@ def _save(
                     "fingerprint": _fingerprint(repo),
                     "classified_at": now,
                     "checked_at": now,
+                    # AI ghi đè được nhãn của luật (thiết kế bộ luật, gói 1b).
+                    "source": RepoClassification.Source.AI,
+                    "rules_version": None,
                 },
             )
             ClassifyMiss.objects.filter(repository=repo).delete()
-            RepoLabel.objects.filter(repository=repo).delete()
-            RepoLabel.objects.bulk_create(
-                [
-                    RepoLabel(repository=repo, axis=RepoLabel.Axis.AUDIENCE, code=c)
-                    for c in found.audience
-                ]
-                + [
-                    RepoLabel(repository=repo, axis=RepoLabel.Axis.ASPECTS, code=c)
-                    for c in found.aspects
-                ]
-            )
+            _replace_labels(repo, found)
         ClassifyRun.objects.filter(pk=run.pk).update(
             classified_count=F("classified_count") + len(labels)
         )
+
+
+def _save_rule_labels(
+    repo: Repository, labels: Labels, *, keywords_version: int, now: datetime
+) -> None:
+    """Ghi nhãn do luật gắn. `prompt_version = 0`: `classify --reclassify` giao lại cho AI."""
+    RepoClassification.objects.update_or_create(
+        repository=repo,
+        defaults={
+            "reason": labels.reason,
+            "model": "",
+            "prompt_version": 0,
+            "taxonomy_version": load_taxonomy().version,
+            "fingerprint": _fingerprint(repo),
+            "classified_at": now,
+            "checked_at": now,
+            "source": RepoClassification.Source.RULE,
+            "rules_version": keywords_version,
+        },
+    )
+    _replace_labels(repo, labels)
+
+
+def _replace_labels(repo: Repository, labels: Labels) -> None:
+    RepoLabel.objects.filter(repository=repo).delete()
+    RepoLabel.objects.bulk_create(
+        [RepoLabel(repository=repo, axis=RepoLabel.Axis.AUDIENCE, code=c) for c in labels.audience]
+        + [RepoLabel(repository=repo, axis=RepoLabel.Axis.ASPECTS, code=c) for c in labels.aspects]
+    )
 
 
 def _record_misses(repos: list[Repository], *, reason: str) -> None:

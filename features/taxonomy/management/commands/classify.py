@@ -4,6 +4,7 @@ uv run python manage.py classify                    # mọi repo chưa có nhãn
 uv run python manage.py classify --budget 50        # chỉ tiêu tối đa 50 lượt gọi AI
 uv run python manage.py classify --reclassify       # gắn lại nhãn do prompt / bộ nhóm cũ
 uv run python manage.py classify --compare-rules    # đo luật từ khoá so với nhãn AI (chỉ đọc)
+uv run python manage.py classify --rules            # luật từ khoá ghi nhãn cho repo chưa có nhãn AI
 
 Lớp mỏng: kiểm tham số → `taxonomy.services.classify_catalog` → in tiến độ và tổng kết.
 """
@@ -48,10 +49,18 @@ class Command(BaseCommand):
             action="store_true",
             help="Chỉ đo: luật từ khoá khớp nhãn AI đang lưu tới đâu. Không gọi AI, không ghi gì.",
         )
+        parser.add_argument(
+            "--rules",
+            action="store_true",
+            help="Luật từ khoá ghi nhãn cho repo chưa có nhãn AI (không cần khoá AI).",
+        )
 
     def handle(self, *args: Any, **options: Any) -> None:
         if options["compare_rules"]:
             self._compare_rules()
+            return
+        if options["rules"]:
+            self._apply_rules()
             return
         if not llm_configured():
             raise CommandError(
@@ -95,6 +104,15 @@ class Command(BaseCommand):
             f"Xong: {_n(run.classified_count)} repo có nhãn, {missing_text}"
             f" · {run.calls_used} lượt gọi AI · {_n(run.prompt_tokens)} token vào,"
             f" {_n(run.completion_tokens)} token ra · {(time.monotonic() - started) / 60:.1f} phút."
+        )
+
+    def _apply_rules(self) -> None:
+        started = time.monotonic()
+        outcome = services.apply_rule_labels()
+        self.stdout.write(
+            f"Luật gắn nhãn {_n(outcome.labelled)} repo, bỏ {_n(outcome.removed)} nhãn cũ của luật"
+            f" không còn khớp · {_n(outcome.unplaced)} repo luật không xếp được"
+            f" (vẫn ở mục Chưa phân loại) · {time.monotonic() - started:.0f} giây."
         )
 
     def _compare_rules(self) -> None:

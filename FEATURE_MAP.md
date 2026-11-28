@@ -21,7 +21,7 @@ test ở đâu, đang nợ gì.
 | F-011 | Trending mọi cỡ: repo từ 1.000 star (và repo nhỏ tăng mạnh) tăng ≥ 200 star và ≥ 2% trong 7 ngày, xác minh bằng lịch sử star chính thức, ngân sách riêng | Chạy thật | `features/rising/` | Bước 7 "Xác minh trending" của lượt hằng ngày; tab Trending ở `/` (Khám phá); cột Trending ở `/rising/watch/`; lệnh `manage.py daily` | `features/rising/tests/test_trending.py`, `test_growth.py` | — |
 | F-012 | Trang Khám phá: 3 tab Trending / Đang lên / Toàn kho chung ô tìm (nhiều từ, cả chủ đề) và bộ lọc, chip gỡ từng ô; Góc nhìn đã lưu ở thanh bên; so sánh và sắp theo mốc 7 / 14 / 30 ngày | Chạy thật | `features/browse/` | Web `/` (`?tab=trending\|rising\|all`, `&window=14\|30`), `/views/`; thanh bên mục Góc nhìn; `/repos/`, `/rising/` cũ chuyển hướng 302 | `features/browse/tests/test_explore.py`, `test_windows.py`, `test_saved_views.py`, `test_canonical.py`, `test_context_processor.py` | — |
 | F-004 | Repo Trung Quốc — phần tìm: 10 truy vấn theo dõi tiếng Trung chạy cùng lượt hằng ngày (phần đánh dấu và ô lọc: gói 3 của bộ luật) | Phần tìm: chạy thật | `features/rising/` | Trang `/rising/watch/` (dòng 17–26, sửa / tắt được); lượt hằng ngày | `features/rising/tests/test_watch_seed_china.py` | — |
-| F-013 | Phân loại bằng luật từ khoá, không cần AI — gói 1a: bộ từ khoá, hàm luật, lệnh đo so với nhãn AI (chưa ghi nhãn; ghi nhãn là gói 1b) | Gói 1a: đo được | `features/taxonomy/` | Lệnh `manage.py classify --compare-rules` (chỉ đọc) | `features/taxonomy/tests/test_rules.py`, `test_keywords.py`, `test_commands.py` | — |
+| F-013 | Phân loại bằng luật từ khoá, không cần AI: bộ từ khoá, hàm luật, lệnh đo so với nhãn AI (gói 1a); luật ghi nhãn cho cả kho trong lượt hằng ngày, nguồn "luật" / "AI" (gói 1b) | Chạy thật | `features/taxonomy/` | Bước "Phân loại repo" của lượt hằng ngày; lệnh `manage.py classify --rules` (ghi), `--compare-rules` (chỉ đọc); chú thích nhãn "Luật từ khoá gắn" / "AI gắn" | `features/taxonomy/tests/test_rule_labels.py`, `test_rules.py`, `test_keywords.py`, `test_commands.py`; `features/rising/tests/test_rule_step.py` | — |
 
 ## Mô-đun lõi và cửa ra ngoài
 
@@ -35,11 +35,22 @@ test ở đâu, đang nợ gì.
 
 ## Chi tiết từng tính năng
 
-### F-013 — Phân loại bằng luật từ khoá (gói 1a)
+### F-013 — Phân loại bằng luật từ khoá (gói 1a, 1b)
 - **Phục vụ vế nào của mục tiêu:** tìm đúng — repo mới vẫn có nhãn nhóm khi không có AI (tài khoản Gemini bị khoá
   2026-11-28); mỗi nhãn kèm lý do là danh sách từ khoá đã khớp (nguyên tắc 6).
-- **Người dùng làm gì → thấy gì:** gói 1a chưa đổi gì trên trang. Chạy `manage.py classify --compare-rules` để xem
-  bảng từng nhóm: AI gắn / luật gắn / trùng / bắt được / đúng, và số repo luật không xếp được.
+- **Người dùng làm gì → thấy gì:** không làm gì thêm — lượt hằng ngày tự cho luật gắn nhãn cho cả kho (gói 1b). Di
+  chuột lên nhãn thấy "Luật từ khoá gắn — Luật: …" hoặc "AI gắn — …". Chạy bù ngay: `manage.py classify --rules`.
+  Đo luật: `manage.py classify --compare-rules` (bảng từng nhóm: AI gắn / luật gắn / trùng / bắt được / đúng).
+- **Ghi nhãn (gói 1b):** `services.apply_rule_labels(among=None)` chỉ xét repo chưa có nhãn và repo có nhãn do luật
+  gắn mà dấu vân tay (mô tả, topics, ngôn ngữ) hoặc `keywords.toml` `version` đã đổi. Luật không xếp được thì không
+  ghi gì (và bỏ nhãn cũ của luật nếu có) — repo ở "Chưa phân loại", AI (khi có) còn thấy. Luật không ghi đè nhãn AI,
+  không đụng `ClassifyMiss`, không mở `ClassifyRun`. `RepoClassification.source` (`ai` / `rule`), `rules_version`
+  (migration `taxonomy/0003`); dòng của luật có `prompt_version = 0` nên `classify --reclassify` giao lại cho AI, và
+  AI ghi đè thì `source` về `ai`. Bước "Phân loại repo" (`_runner._classify`) gọi luật cho cả kho **trước** chỗ kiểm
+  khoá AI; AI chỉ còn việc với repo luật chưa xếp được. `RepoLabels.by_rule` cho chú thích trên trang.
+- **Số đo gói 1b (2026-11-29, kho thật 46.335 repo):** `classify --rules` gắn nhãn 4.976 / 6.197 repo chưa phân loại
+  (80%) trong 12 giây, 1.221 repo luật không xếp được; 40.138 nhãn AI giữ nguyên. Repo chữ Hán có nhãn 3.995 → 8.289.
+  Đọc tay 30 repo tiếng Trung ngẫu nhiên do luật gắn: 21 đúng hẳn, 5 đúng nhãn chính nhưng thừa một nhãn, 4 sai.
 - **Luồng chạy:** `keywords.load_keywords()` đọc `keywords.toml` (từ mạnh 2 điểm, từ yếu 1 điểm, bảng suy "Dành cho
   ai" từ "Làm được gì") → `rules.classify_by_rules(repo, keywords, taxonomy)` (hàm thuần): khớp nguyên từ trên
   topic, tên repo, mô tả; chữ Hán khớp chuỗi con; một dấu hiệu chỉ tính điểm một lần; nhóm "Làm được gì" cần ≥ 2 điểm,
@@ -54,9 +65,12 @@ test ở đâu, đang nợ gì.
   70–82% nhưng chỉ bắt được 31–66% (AI hiểu theo nghĩa cả câu, luật chỉ thấy từ khoá). "Dành cho ai" (độ đúng):
   Nghiên cứu 94%, Lập trình viên 84%, Marketer 83%, Làm game 82%, Kinh doanh 79%, Sáng tạo 78%.
 - **Kiểm chứng tự động:** `test_rules.py` (khớp nguyên từ, chữ Hán, điểm, trần 3 / 2, `None`, suy "Dành cho ai"),
-  `test_keywords.py` (file thật, 13 kiểu file hỏng, E002), `test_commands.py` (bảng so sánh, không ghi gì).
-- **Kiểm chứng tay:** `uv run python manage.py classify --compare-rules`.
-- **Còn lại:** gói 1b — ghi nhãn do luật gắn (cột nguồn, chạy cho cả kho trong lượt hằng ngày).
+  `test_keywords.py` (file thật, 13 kiểu file hỏng, E002), `test_commands.py` (bảng so sánh, không ghi gì; `--rules`
+  ghi không cần khoá AI), `test_rule_labels.py` (ghi, không xếp được thì không ghi, không ghi đè AI, chạy lại không ghi
+  lại, theo mô tả đổi, bỏ nhãn không còn khớp, phiên bản từ khoá đổi, AI ghi đè khi `--reclassify`, `by_rule`),
+  `features/rising/tests/test_rule_step.py` (lượt hằng ngày: cả kho, không khoá AI, AI không tốn lượt cho repo luật
+  đã xếp). `test_classify_step.py` cho luật không xếp gì để kiểm riêng đường AI.
+- **Kiểm chứng tay:** `uv run python manage.py classify --rules`; `uv run python manage.py classify --compare-rules`.
 - **Nợ liên quan:** không có.
 
 ### F-004 — Repo Trung Quốc (phần tìm)
@@ -330,7 +344,6 @@ test ở đâu, đang nợ gì.
 |---|---|---|
 | F-003 | Làm giàu: số contributor, tổ chức đứng sau, xác minh tổ chức, quốc gia | tìm đúng |
 | F-004 (gói 3) | Đánh dấu repo Trung Quốc bằng luật: hai mức "Tiếng Trung" / "Trung Quốc", nhãn, ô lọc (location của chủ repo: để F-003) | tìm đúng |
-| F-013 (gói 1b) | Ghi nhãn do luật gắn: cột nguồn "luật" / "AI", chạy cho cả kho trong lượt hằng ngày | tìm đúng |
 | F-014 | Lọc kết quả kém: repo đã đóng, bỏ hoang, ít star không tăng, lạc đề — ẩn mặc định, có lý do (gói 2) | không rác |
 | F-015 | Điểm gợi ý và tab Gợi ý theo "Dành cho ai", tính bằng luật (gói 4) | tìm đúng |
 | F-008 | Nguồn khám phá phụ Exa, Tavily | tìm đủ |

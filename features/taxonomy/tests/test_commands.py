@@ -179,6 +179,20 @@ def test_compare_rules_prints_agreement_per_group_without_ai_key_or_writes() -> 
     assert (RepoClassification.objects.count(), ClassifyRun.objects.count()) == before
 
 
+def test_classify_rules_writes_rule_labels_without_ai_key(settings: Settings) -> None:
+    settings.LLM_API_KEY = ""
+    _repo_with(1, topics=("comfyui",))
+    _repo_with(2, topics=("cooking",))
+    label_repository(_repo_with(3, topics=("comfyui",)), aspects=("video",))  # nhãn AI giữ nguyên
+
+    text = run_command("--rules")
+
+    assert "Luật gắn nhãn 1 repo" in text
+    assert "1 repo luật không xếp được (vẫn ở mục Chưa phân loại)" in text
+    sources = dict(RepoClassification.objects.values_list("repository__github_id", "source"))
+    assert sources == {1: "rule", 3: "ai"}
+
+
 def _row(text: str, code: str) -> list[str]:
     for line in text.splitlines():
         cells = line.split()

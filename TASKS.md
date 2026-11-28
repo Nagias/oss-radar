@@ -185,7 +185,8 @@
         đạt; Agent 95 / 77, Công cụ lập trình 80 / 76 gần đạt; nhóm nhỏ đúng 70–82% nhưng bắt được 31–66%
   - [x] Đọc tay 50 repo ngẫu nhiên: 46 hợp lý, 4 lệch
   - [x] PR Nagias/oss-radar#15, CI xanh, gộp
-- [ ] Gói 1b — ghi nhãn do luật gắn, nguồn "luật" / "AI", chạy trong lượt hằng ngày cho cả kho (F-013)
+- [ ] Gói 1b — ghi nhãn do luật gắn, nguồn "luật" / "AI", chạy trong lượt hằng ngày cho cả kho (F-013) — xem mục
+      "Mốc 14/30 ngày…" bên dưới (PR 2)
 - [ ] Gói 2 — Luật A: lọc kết quả kém (F-014)
 - [ ] Gói 3 — đánh dấu repo Trung Quốc (F-004)
 - [ ] Gói 4 — điểm gợi ý và tab Gợi ý (F-015)
@@ -201,7 +202,14 @@ thật 10 truy vấn tiếng Trung trên CSDL thật: kho 40.138 → 46.335 repo
         7 / 14 / 30 ngày ở trang Khám phá; cột +14 ngày ở chi tiết lượt
   - [x] Kiểm chứng: `poe check` (1.057 test); CSDL thật đã sao lưu và migrate: 1.545 / 1.545 dòng có số 14 ngày, 0 dòng
         lệch; mở ba tab trong trình duyệt với mốc 14 và 30 ngày
+  - [x] PR Nagias/oss-radar#18, CI xanh, gộp
+- [ ] PR 2 `feat/f013-goi-1b-ghi-nhan` — kế hoạch `docs/plans/2026-11-29-goi-1b-ghi-nhan.md`
+  - [x] Test đỏ trước; `RepoClassification.source` / `rules_version` (migration `taxonomy/0003`),
+        `apply_rule_labels`, `classify --rules`, bước phân loại hằng ngày chạy luật cho cả kho trước chỗ kiểm khoá AI,
+        chú thích nhãn "Luật từ khoá gắn" / "AI gắn"
+  - [x] Kiểm chứng: `poe check` (1.071 test); CSDL thật đã sao lưu và migrate; `classify --rules` gắn 4.976 / 6.197
+        repo (80%) trong 12 giây, 40.138 nhãn AI giữ nguyên; đọc tay 30 repo tiếng Trung: 21 đúng, 5 thừa nhãn, 4 sai;
+        trình duyệt: Marketer + "抖音" ra 586 repo, chú thích nhãn đúng
   - [ ] PR, CI xanh, gộp
-- [ ] PR 2 — gói 1b (dán nhãn bằng luật)
 - [ ] PR 3 — gói 3 (đánh dấu và ô lọc repo Trung Quốc)
 - [ ] PR 4 — thiết kế F-016 "Hồ sơ quan tâm", chờ chủ dự án duyệt

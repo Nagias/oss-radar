@@ -29,7 +29,7 @@ def test_page_lists_repos_with_labels_scores_and_safe_links(client: Client) -> N
     assert "&lt;script&gt;" in page
     assert "Nhà sáng tạo nội dung (video, YouTube, ảnh)" in page
     assert f'href="{URL}?tab=all&amp;audience=creator"' in page  # bấm nhãn = lọc theo nhãn đó
-    assert 'title="lý do 1"' in page
+    assert 'title="AI gắn — lý do 1"' in page
     assert "Phổ biến <strong>" in page  # điểm Chất lượng mở được từng thành phần
     assert "1 repo" in page
 
