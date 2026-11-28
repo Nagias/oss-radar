@@ -19,7 +19,7 @@ test ở đâu, đang nợ gì.
 | F-006 | Chấm điểm Chất lượng / Tiềm năng có giải thích, lọc star giả (ẩn "Nghi cao", có nút hiện), hồ sơ chủ repo cho rising star | Chạy thật | `features/scoring/` | Cột điểm ở trang Khám phá `/`, chi tiết lượt `/rising/runs/<id>/` và `/scans/<id>/`; bước "Lấy hồ sơ chủ repo" của lượt hằng ngày | `features/scoring/tests/`, `features/rising/tests/test_owners.py` | — |
 | F-010 | Phân loại repo theo nhóm bằng AI (Gemini qua 9router) + trang Kho repo lọc và sắp toàn kho | Chạy thật | `features/taxonomy/`, `features/browse/` | Web `/?tab=all` (tab Toàn kho của Khám phá); nhãn ở mọi bảng repo; lệnh `manage.py classify` | `features/taxonomy/tests/`, `features/browse/tests/` | — |
 | F-011 | Trending mọi cỡ: repo từ 1.000 star (và repo nhỏ tăng mạnh) tăng ≥ 200 star và ≥ 2% trong 7 ngày, xác minh bằng lịch sử star chính thức, ngân sách riêng | Chạy thật | `features/rising/` | Bước 7 "Xác minh trending" của lượt hằng ngày; tab Trending ở `/` (Khám phá); cột Trending ở `/rising/watch/`; lệnh `manage.py daily` | `features/rising/tests/test_trending.py`, `test_growth.py` | — |
-| F-012 | Trang Khám phá: 3 tab Trending / Đang lên / Toàn kho chung ô tìm (nhiều từ, cả chủ đề) và bộ lọc, chip gỡ từng ô; Góc nhìn đã lưu ở thanh bên | Chạy thật | `features/browse/` | Web `/` (`?tab=trending\|rising\|all`), `/views/`; thanh bên mục Góc nhìn; `/repos/`, `/rising/` cũ chuyển hướng 302 | `features/browse/tests/test_explore.py`, `test_saved_views.py`, `test_canonical.py`, `test_context_processor.py` | — |
+| F-012 | Trang Khám phá: 3 tab Trending / Đang lên / Toàn kho chung ô tìm (nhiều từ, cả chủ đề) và bộ lọc, chip gỡ từng ô; Góc nhìn đã lưu ở thanh bên; so sánh và sắp theo mốc 7 / 14 / 30 ngày | Chạy thật | `features/browse/` | Web `/` (`?tab=trending\|rising\|all`, `&window=14\|30`), `/views/`; thanh bên mục Góc nhìn; `/repos/`, `/rising/` cũ chuyển hướng 302 | `features/browse/tests/test_explore.py`, `test_windows.py`, `test_saved_views.py`, `test_canonical.py`, `test_context_processor.py` | — |
 | F-004 | Repo Trung Quốc — phần tìm: 10 truy vấn theo dõi tiếng Trung chạy cùng lượt hằng ngày (phần đánh dấu và ô lọc: gói 3 của bộ luật) | Phần tìm: chạy thật | `features/rising/` | Trang `/rising/watch/` (dòng 17–26, sửa / tắt được); lượt hằng ngày | `features/rising/tests/test_watch_seed_china.py` | — |
 | F-013 | Phân loại bằng luật từ khoá, không cần AI — gói 1a: bộ từ khoá, hàm luật, lệnh đo so với nhãn AI (chưa ghi nhãn; ghi nhãn là gói 1b) | Gói 1a: đo được | `features/taxonomy/` | Lệnh `manage.py classify --compare-rules` (chỉ đọc) | `features/taxonomy/tests/test_rules.py`, `test_keywords.py`, `test_commands.py` | — |
 
@@ -85,8 +85,13 @@ test ở đâu, đang nợ gì.
     đặt lại cách sắp và trang.
   - Gõ từ khoá (phím `/`), tick nhóm, chọn ngôn ngữ / star / ngày tạo / giấy phép; bộ lọc đang bật hiện thành chip
     có ✕ để gỡ riêng, kèm "Xoá tất cả".
-  - Mỗi dòng Trending / Đang lên có số tăng +1/+7/+30 ngày, %, biểu đồ 30 ngày, cờ cảnh giác, nhãn "Mới", dòng "Vì
-    sao có mặt", điểm có giải thích.
+  - Mỗi dòng Trending / Đang lên có số tăng +1/+7/+14/+30 ngày, %, biểu đồ 30 ngày, cờ cảnh giác, nhãn "Mới", dòng
+    "Vì sao có mặt", điểm có giải thích.
+  - Ô **So sánh trong** 7 / 14 / 30 ngày (2026-11-29): đổi cột "% tăng", cách sắp "Tăng N ngày" / "% tăng N ngày",
+    cột "+N ngày" của tab Toàn kho và khoảng ngày ở đầu trang; số của mốc đang chọn in đậm. Chỉ để xem và sắp: tập repo
+    của Trending / Đang lên vẫn chọn theo luật 7 ngày (trang ghi rõ khi mốc khác 7). Ô này giữ khi chuyển tab, có chip
+    gỡ, chỉ ghi vào góc nhìn khi khác 7. Số 14 ngày là cột `RisingCheck.gain_14d` (migration `rising/0007` điền lại từ
+    chuỗi 30 ngày đã lưu, không gọi GitHub).
   - Đặt tên rồi bấm **Lưu góc nhìn**; góc nhìn hiện ở thanh bên (mục Góc nhìn), bấm là mở lại. Đổi bộ lọc khi đang mở
     một góc thì có nút "Cập nhật «tên»". Trang **Quản lý** (`/views/`) để đổi tên, xoá (có hỏi lại).
   - Báo cáo rising cũ thành trang chi tiết từng lượt (`/rising/runs/<id>/`), mở từ trang Theo dõi.
@@ -106,7 +111,8 @@ test ở đâu, đang nợ gì.
 - **Đường cũ:** `/repos/?…` → `/?tab=all&…` (`rising_only` → tab Đang lên, `trending_only` → tab Trending);
   `/rising/?day=` → chi tiết lượt ngày đó (không có thì Theo dõi); `/rising/` → `/?tab=rising`. Đều 302.
 - **Kiểm chứng tự động:** `features/browse/tests/test_explore.py` (tập repo từng tab, lọc chung, tìm nhiều từ, cách
-  sắp, ẩn "Nghi cao", trang trống, chia trang, số câu truy vấn cố định, link tab, chip), `test_saved_views.py`,
+  sắp, ẩn "Nghi cao", trang trống, chia trang, số câu truy vấn cố định, link tab, chip), `test_windows.py` (mốc 7 / 14 /
+  30 ngày), `features/rising/tests/test_gain_14d_migration.py`, `test_saved_views.py`,
   `test_canonical.py`, `test_context_processor.py`, `features/rising/tests/test_views.py` (chi tiết lượt, chuyển
   hướng), `test_report.py` (`latest_report_rows`).
 - **Kiểm chứng tay:** mở `/`, chuyển tab, gõ "video agent", lưu góc nhìn, mở lại từ thanh bên.

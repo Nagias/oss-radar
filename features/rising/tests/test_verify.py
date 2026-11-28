@@ -168,10 +168,11 @@ def test_verify_upgrades_rows_with_official_gains_and_flags(
     fast, mid, newborn = check_of(FAST), check_of(MID), check_of(NEWBORN)
     assert {check.source for check in (fast, mid, newborn)} == {Source.HISTORY}
     assert {check.window_end for check in (fast, mid, newborn)} == {window_end()}
-    assert (fast.gain_1d, fast.gain_7d, fast.gain_30d) == (10, 70, 300)
+    assert (fast.gain_1d, fast.gain_7d, fast.gain_14d, fast.gain_30d) == (10, 70, 140, 300)
     assert fast.series == [10] * 30
     assert (fast.is_rising, fast.flags) == (True, [])
-    assert (mid.gain_1d, mid.gain_7d, mid.gain_30d, mid.is_rising) == (0, 20, 20, False)
+    assert (mid.gain_1d, mid.gain_7d, mid.gain_14d, mid.gain_30d) == (0, 20, 20, 20)
+    assert mid.is_rising is False
     assert mid.flags == []
     assert (newborn.gain_1d, newborn.gain_7d, newborn.is_rising) == (45, 50, True)
     assert newborn.series[-2:] == [5, 45]

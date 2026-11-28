@@ -68,7 +68,7 @@ def test_rows_carry_labels_scores_and_gain() -> None:
     assert [c.code for c in row.labels.aspects] == ["video"]
     assert row.labels.reason == "lý do 1"
     assert row.scores.quality.total > 0
-    assert row.gain_7d == 77
+    assert row.gain == 77
 
 
 def test_number_and_text_filters() -> None:
@@ -101,7 +101,7 @@ def test_gain_sort_shows_big_repo_gain() -> None:
 
     rows = services.browse(replace(DEFAULT, sort="gain")).rows
 
-    assert [(row.repository.full_name, row.gain_7d) for row in rows] == [
+    assert [(row.repository.full_name, row.gain) for row in rows] == [
         ("chu/repo-2", 2_000),
         ("chu/repo-1", 90),
     ]

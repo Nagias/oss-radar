@@ -184,8 +184,24 @@
   - [x] Chỉnh từ khoá theo số đo trên 39.830 nhãn AI: không xếp được 4,7%; Video 93 / 80, Ảnh 90 / 81, Game 82 / 83
         đạt; Agent 95 / 77, Công cụ lập trình 80 / 76 gần đạt; nhóm nhỏ đúng 70–82% nhưng bắt được 31–66%
   - [x] Đọc tay 50 repo ngẫu nhiên: 46 hợp lý, 4 lệch
-  - [ ] PR, CI xanh, gộp
+  - [x] PR Nagias/oss-radar#15, CI xanh, gộp
 - [ ] Gói 1b — ghi nhãn do luật gắn, nguồn "luật" / "AI", chạy trong lượt hằng ngày cho cả kho (F-013)
 - [ ] Gói 2 — Luật A: lọc kết quả kém (F-014)
 - [ ] Gói 3 — đánh dấu repo Trung Quốc (F-004)
 - [ ] Gói 4 — điểm gợi ý và tab Gợi ý (F-015)
+
+## Mốc 14/30 ngày, nhãn bằng luật, lọc repo Trung Quốc, hồ sơ quan tâm (2026-11-29)
+
+Chủ dự án duyệt kế hoạch 4 PR ngày 2026-11-29: mốc 14/30 ngày chỉ để xem và sắp (luật chọn vẫn 7 ngày); sau đó gói 1b,
+gói 3 của bộ luật; cuối cùng viết thiết kế F-016 "Hồ sơ quan tâm" rồi dừng chờ duyệt. Trước đó (đêm 28/11) đã quét
+thật 10 truy vấn tiếng Trung trên CSDL thật: kho 40.138 → 46.335 repo, repo có chữ Hán 3.995 → 9.319.
+
+- [ ] PR 1 `feat/moc-14-30-ngay` — kế hoạch `docs/plans/2026-11-29-moc-14-30-ngay.md`
+  - [x] Test đỏ trước; cột `RisingCheck.gain_14d` + migration `rising/0007` (điền từ chuỗi 30 ngày); ô "So sánh trong"
+        7 / 14 / 30 ngày ở trang Khám phá; cột +14 ngày ở chi tiết lượt
+  - [x] Kiểm chứng: `poe check` (1.057 test); CSDL thật đã sao lưu và migrate: 1.545 / 1.545 dòng có số 14 ngày, 0 dòng
+        lệch; mở ba tab trong trình duyệt với mốc 14 và 30 ngày
+  - [ ] PR, CI xanh, gộp
+- [ ] PR 2 — gói 1b (dán nhãn bằng luật)
+- [ ] PR 3 — gói 3 (đánh dấu và ô lọc repo Trung Quốc)
+- [ ] PR 4 — thiết kế F-016 "Hồ sơ quan tâm", chờ chủ dự án duyệt

@@ -169,6 +169,7 @@ class RisingCheck(models.Model):
     source = models.CharField("Nguồn số liệu", max_length=10, choices=Source.choices)
     gain_1d = models.IntegerField("Tăng 1 ngày", null=True, blank=True)
     gain_7d = models.IntegerField("Tăng 7 ngày")
+    gain_14d = models.IntegerField("Tăng 14 ngày", null=True, blank=True)
     gain_30d = models.IntegerField("Tăng 30 ngày", null=True, blank=True)
     series = models.JSONField("Star mới từng ngày (30 ngày)", default=list, blank=True)
     window_end = models.DateField("Ngày UTC cuối của cửa sổ", null=True, blank=True)

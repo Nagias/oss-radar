@@ -154,7 +154,39 @@ def test_growth_from_empty_history_is_all_zero() -> None:
     growth = growth_from_history(StarHistory(weeks=()), window_end=date(2026, 10, 21))
 
     assert growth.series == (0,) * 30
-    assert (growth.gain_1d, growth.gain_7d, growth.gain_30d) == (0, 0, 0)
+    assert (growth.gain_1d, growth.gain_7d, growth.gain_14d, growth.gain_30d) == (0, 0, 0, 0)
+
+
+def test_growth_has_a_fourteen_day_gain(old_history: StarHistory) -> None:
+    growth = growth_from_history(old_history, window_end=date(2026, 10, 21))
+
+    assert growth.gain_14d == 79  # 08/10..21/10 = (4+6+7) + 38 + (7+6+4+7)
+
+
+def test_fourteen_day_gain_of_a_young_repo_counts_missing_days_as_zero(
+    young_history: StarHistory,
+) -> None:
+    growth = growth_from_history(young_history, window_end=date(2026, 10, 21))
+
+    assert growth.gain_14d == 938  # cả lịch sử của repo nằm trong 14 ngày cuối
+
+
+def test_gain_over_sums_the_last_days_of_the_series() -> None:
+    series = tuple(range(1, 31))  # cũ → mới: 1, 2, …, 30
+
+    assert growth.gain_over(series, 7) == sum(range(24, 31))
+    assert growth.gain_over(series, 14) == sum(range(17, 31))
+    assert growth.gain_over(series, 30) == sum(range(1, 31))
+
+
+@pytest.mark.parametrize("days", [0, 31])
+def test_gain_over_rejects_a_window_outside_the_series(days: int) -> None:
+    with pytest.raises(ValueError, match="ngày"):
+        growth.gain_over((1,) * 30, days)
+
+
+def test_windows_offered_for_comparison() -> None:
+    assert growth.WINDOWS == (7, 14, 30)
 
 
 # --- Phần trăm tăng ---------------------------------------------------------------------------
@@ -170,6 +202,13 @@ def test_growth_percent_handles_zero_base() -> None:
     # Mọi star đều mới trong 7 ngày (hoặc nhiều hơn tổng hiện có): không có mốc để chia.
     assert growth_percent_7d(50, 50) is None
     assert growth_percent_7d(30, 50) is None
+
+
+def test_growth_percent_works_for_any_window() -> None:
+    # Cùng công thức cho mốc 14 / 30 ngày: so với số star ở đầu mốc đó.
+    assert growth.growth_percent(150, 50) == pytest.approx(50.0)
+    assert growth.growth_percent(1_000, 600) == pytest.approx(150.0)  # 600/400
+    assert growth.growth_percent(40, 40) is None
 
 
 # --- Ước lượng từ ảnh chụp --------------------------------------------------------------------

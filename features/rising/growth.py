@@ -16,6 +16,8 @@ from integrations.github.schemas import StarHistory
 
 WINDOW_DAYS = 7
 SERIES_DAYS = 30
+# Mốc để so sánh và sắp trên trang (chỉ để xem): luật chọn rising / trending vẫn theo 7 ngày.
+WINDOWS = (7, 14, 30)
 
 # Rising star: dưới 1.000 star (nhỏ hơn hẳn) và tăng từ 50 star trở lên trong 7 ngày.
 RISING_MAX_STARS = 1000
@@ -49,6 +51,7 @@ class Growth:
     window_end: date
     gain_1d: int
     gain_7d: int
+    gain_14d: int
     gain_30d: int
     series: tuple[int, ...]
 
@@ -89,18 +92,31 @@ def growth_from_history(history: StarHistory, *, window_end: date) -> Growth:
     return Growth(
         window_end=window_end,
         gain_1d=series[-1],
-        gain_7d=sum(series[-WINDOW_DAYS:]),
-        gain_30d=sum(series),
+        gain_7d=gain_over(series, WINDOW_DAYS),
+        gain_14d=gain_over(series, 14),
+        gain_30d=gain_over(series, SERIES_DAYS),
         series=series,
     )
 
 
-def growth_percent_7d(stars_now: int, gain_7d: int) -> float | None:
-    """Tăng bao nhiêu phần trăm so với số star cách đây 7 ngày; không có mốc để chia thì None."""
-    stars_before = stars_now - gain_7d
+def gain_over(series: Sequence[int], days: int) -> int:
+    """Star tăng trong `days` ngày cuối của chuỗi theo ngày (cũ → mới)."""
+    if not 1 <= days <= len(series):
+        raise ValueError(f"Chuỗi có {len(series)} ngày, không tính được {days} ngày cuối")
+    return sum(series[-days:])
+
+
+def growth_percent(stars_now: int, gain: int) -> float | None:
+    """Tăng bao nhiêu phần trăm so với số star ở đầu mốc; không có mốc để chia thì None."""
+    stars_before = stars_now - gain
     if stars_before <= 0:
         return None
-    return gain_7d * 100 / stars_before
+    return gain * 100 / stars_before
+
+
+def growth_percent_7d(stars_now: int, gain_7d: int) -> float | None:
+    """Tăng bao nhiêu phần trăm so với số star cách đây 7 ngày; không có mốc để chia thì None."""
+    return growth_percent(stars_now, gain_7d)
 
 
 def estimate_gain_7d(

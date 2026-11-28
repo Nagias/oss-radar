@@ -7,7 +7,7 @@
       <thead>
         <tr>
           <th class="num">#</th><th>Repo</th><th class="num">Star</th><th class="num">Fork</th>
-          <th class="num">+7 ngày</th><th class="num">Chất lượng</th><th class="num">Nghi star giả</th>
+          <th class="num">+{{ filters.window }} ngày</th><th class="num">Chất lượng</th><th class="num">Nghi star giả</th>
           <th>Ngôn ngữ</th><th>Đẩy code</th>
         </tr>
       </thead>
@@ -23,7 +23,7 @@
             </td>
             <td class="num">{{ repo.stars|intcomma }}</td>
             <td class="num">{{ repo.forks|intcomma }}</td>
-            <td class="num">{% if row.gain_7d is not None %}+{{ row.gain_7d|intcomma }}{% else %}—{% endif %}</td>
+            <td class="num">{% if row.gain is not None %}+{{ row.gain|intcomma }}{% else %}—{% endif %}</td>
             <td class="num">{% include "scoring/_score.html" with score=row.scores.quality %}</td>
             <td class="num">{% include "scoring/_suspicion.html" with suspicion=row.scores.suspicion %}</td>
             <td>{{ repo.language|default:"—" }}</td>
