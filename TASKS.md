@@ -201,7 +201,12 @@ thật 10 truy vấn tiếng Trung trên CSDL thật: kho 40.138 → 46.335 repo
         7 / 14 / 30 ngày ở trang Khám phá; cột +14 ngày ở chi tiết lượt
   - [x] Kiểm chứng: `poe check` (1.057 test); CSDL thật đã sao lưu và migrate: 1.545 / 1.545 dòng có số 14 ngày, 0 dòng
         lệch; mở ba tab trong trình duyệt với mốc 14 và 30 ngày
-  - [ ] PR, CI xanh, gộp
+  - [x] PR Nagias/oss-radar#18, CI xanh, gộp
 - [ ] PR 2 — gói 1b (dán nhãn bằng luật)
-- [ ] PR 3 — gói 3 (đánh dấu và ô lọc repo Trung Quốc)
+- [ ] PR 3 `feat/f004-goi-3-danh-dau-trung-quoc` — kế hoạch `docs/plans/2026-11-29-goi-3-danh-dau-trung-quoc.md`
+  - [x] Test đỏ trước; `china.toml` + `china.py` (E001), `china_signal`, `ScoreCache.china_level` (migration
+        `scoring/0002`), ô "Chỉ repo Trung Quốc" và nhãn Trung Quốc / Tiếng Trung trên mọi dòng Khám phá
+  - [x] Kiểm chứng trên bản sao CSDL thật: `rescore` 46.335 repo trong 12 giây; "Trung Quốc" 1.002, "Tiếng Trung"
+        8.478; đọc tay 30 mẫu: 30 hợp lý; trình duyệt: Toàn kho 9.449 repo, Trending 40 repo, không lỗi
+  - [ ] PR, CI xanh, gộp; `migrate` + `rescore` trên kho thật
 - [ ] PR 4 — thiết kế F-016 "Hồ sơ quan tâm", chờ chủ dự án duyệt

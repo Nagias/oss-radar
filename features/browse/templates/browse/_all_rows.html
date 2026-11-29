@@ -18,6 +18,7 @@
             <td class="num">{{ forloop.counter0|add:page.first_index }}</td>
             <td>
               <a href="{{ repo.html_url }}" target="_blank" rel="noopener noreferrer"><strong>{{ repo.full_name }}</strong></a>
+              {% include "scoring/_china.html" with china=row.scores.china %}
               {% include "taxonomy/_labels.html" with labels=row.labels %}
               {% if repo.description %}<div class="desc">{{ repo.description|truncatechars:200 }}</div>{% endif %}
             </td>

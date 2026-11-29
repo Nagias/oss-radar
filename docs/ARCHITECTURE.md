@@ -176,6 +176,8 @@ rủi ro gì). Quy tắc làm việc hằng ngày ("làm việc X thì đi đư�
   lần quét tay; lệnh `manage.py rescore` khi đổi công thức (`FORMULA_VERSION`).
 - Phần giải thích điểm trên trang vẫn tính trực tiếp từ `rules.py` cho các dòng đang hiện → luôn khớp công thức.
 - Repo mới vào kho chưa có điểm lưu sẵn: không bị ẩn, xếp cuối khi sắp theo Chất lượng.
+- Từ 2026-11-29 (F-004 gói 3, `FORMULA_VERSION = 2`): lưu thêm mức Trung Quốc (`china_level`) để ô "Chỉ repo Trung
+  Quốc" lọc trong CSDL ở cả ba tab. Repo chưa có điểm lưu sẵn không có mặt trong ô lọc này tới lần tính lại sau.
 
 ### QĐ-20 — Giao diện kiểu ElevenLabs: một CSS, JS tăng cường dần, phông đóng gói sẵn (sửa QĐ-05)
 - **Chọn:** vẫn render phía máy chủ (QĐ-05). `static/css/app.css` một file theo token (nền trắng, chữ và nút đen;

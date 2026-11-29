@@ -31,6 +31,7 @@
             <td>
               <a href="{{ repo.html_url }}" target="_blank" rel="noopener noreferrer"><strong>{{ repo.full_name }}</strong></a>
               {% if row.is_new_entry %}<span class="badge badge-new">Mới</span>{% endif %}
+              {% include "scoring/_china.html" with china=row.scores.china %}
               {% include "taxonomy/_labels.html" with labels=row.labels %}
               {% for label in row.flag_labels %}<span class="badge badge-flag">{{ label }}</span>{% endfor %}
               {% if repo.description %}<div class="desc">{{ repo.description|truncatechars:180 }}</div>{% endif %}
