@@ -1,0 +1,37 @@
+# Danh sách để đánh dấu repo "Trung Quốc" (F-004, gói 3 của bộ luật — Luật D). Sửa tay được.
+#
+# - `orgs`: tài khoản GitHub (viết thường) của tổ chức, công ty, phòng nghiên cứu Trung Quốc. Repo của chủ trong danh
+#   sách → mức "Trung Quốc".
+# - `topics`: chủ đề GitHub (viết thường) chỉ dùng cho nền tảng Trung Quốc → mức "Trung Quốc".
+# - KHÔNG thêm tên mô hình như `deepseek`, `qwen`: đo 2026-11-28 thấy nhiều repo quốc tế cũng gắn.
+# - Repo chỉ có mô tả chữ Hán (không có kana, hangul) là mức "Tiếng Trung" — không cần khai ở đây.
+# - Mỗi lần sửa file thì TĂNG `version`, rồi chạy `uv run python manage.py rescore` để tính lại.
+
+version = 1
+
+orgs = [
+  # Alibaba
+  "alibaba", "aliyun", "alibaba-damo-academy", "qwenlm", "modelscope", "antgroup", "ant-design", "alipay",
+  "alibaba-nlp", "x-plug",
+  # Tencent
+  "tencent", "tencentarc", "tencent-hunyuan", "tencentcloud", "tencentqqgylab", "wechat-miniprogram",
+  # ByteDance
+  "bytedance", "volcengine", "bytedance-seed",
+  # Baidu
+  "baidu", "paddlepaddle", "baidubce",
+  # Huawei, Xiaomi, các hãng lớn khác
+  "huawei", "huawei-noah", "mindspore-ai", "xiaomi", "xiaomimimo", "meituan", "meituan-longcat", "netease",
+  "netease-youdao", "kwai", "kuaishou", "didi", "jd-opensource", "pingcap", "1panel-dev", "infiniflow", "youzan",
+  # Công ty mô hình AI
+  "deepseek-ai", "moonshotai", "minimax-ai", "01-ai", "stepfun-ai", "baichuan-inc", "zhipuai", "zai-org", "thudm",
+  "internlm", "opengvlab", "open-compass", "opendatalab", "openbmb", "thunlp", "sensetime", "iflytek",
+  # Cộng đồng
+  "datawhalechina", "chatchat-space", "labring",
+]
+
+topics = [
+  "wechat", "weixin", "wechat-bot", "wechat-mini-program", "miniprogram", "wecom", "douyin", "xiaohongshu", "xhs",
+  "rednote", "feishu", "dingtalk", "bilibili", "gitee", "alipay", "taobao", "weibo", "zhihu", "kuaishou", "toutiao",
+  "aliyun", "aliyundrive", "baidu-netdisk", "tencent-cloud", "netease-cloud-music", "pinduoduo", "meituan", "uniapp",
+  "uni-app",
+]

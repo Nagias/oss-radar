@@ -9,6 +9,7 @@ sẽ chỉnh sau vài tuần chạy.
 """
 
 import math
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -16,8 +17,10 @@ from enum import StrEnum
 
 from django.utils import formats
 
+from features.scoring.china import ChinaLists
+
 # Tăng khi đổi công thức hay trọng số: điểm lưu sẵn (ScoreCache) có phiên bản cũ là điểm cũ.
-FORMULA_VERSION = 1
+FORMULA_VERSION = 2  # 2: điểm lưu sẵn có thêm mức Trung Quốc (F-004, gói 3)
 
 # --- Chất lượng (0-100) ----------------------------------------------------------------------
 POPULARITY_MAX = 30  # 30 * log10(star/10)/3: 10 star → 0, 100 → 10, 1.000 → 20, 10.000 → 30
@@ -372,6 +375,56 @@ def _owner_signals(owner: OwnerFacts, *, repo_created: datetime, now: datetime) 
         reason = f"chủ repo lâu năm ({age_days // 365} năm), {_n(owner.followers)} người theo dõi"
         signals.append(Signal(VETERAN_POINTS, reason))
     return signals
+
+
+# --- Repo Trung Quốc (F-004, gói 3 của bộ luật — Luật D) ---------------------------------------
+
+
+class ChinaLevel(StrEnum):
+    NONE = "none"
+    CHINESE = "chinese"  # mô tả tiếng Trung (cũng có thể là tiếng Trung phồn thể, Đài Loan…)
+    CHINA = "china"  # tổ chức Trung Quốc trong danh sách, hoặc chủ đề nền tảng Trung Quốc
+
+    @property
+    def label(self) -> str:
+        return {
+            ChinaLevel.NONE: "",
+            ChinaLevel.CHINESE: "Tiếng Trung",
+            ChinaLevel.CHINA: "Trung Quốc",
+        }[self]
+
+
+@dataclass(frozen=True, slots=True)
+class ChinaSignal:
+    level: ChinaLevel
+    reasons: tuple[str, ...]
+
+
+# Chữ Hán (khối thường dùng + mở rộng A); kana Nhật; hangul Hàn.
+_HAN = re.compile(r"[㐀-䶿一-鿿]")
+_KANA_OR_HANGUL = re.compile(r"[぀-ヿᄀ-ᇿ가-힯]")
+
+
+def china_signal(
+    *, owner_login: str, description: str, topics: Sequence[str], lists: ChinaLists
+) -> ChinaSignal:
+    """Mức Trung Quốc của một repo kèm mọi lý do.
+
+    Chỉ có tên mô hình (deepseek, qwen) thì không tính: nhiều repo quốc tế cũng dùng.
+    """
+    reasons: list[str] = []
+    if owner_login.lower() in lists.orgs:
+        reasons.append(f"chủ repo «{owner_login}» là tổ chức Trung Quốc trong danh sách")
+    platforms = [topic for topic in topics if topic.lower() in lists.topics]
+    if platforms:
+        reasons.append(f"chủ đề nền tảng Trung Quốc: {', '.join(platforms)}")
+    is_china = bool(reasons)
+    chinese = bool(_HAN.search(description)) and not _KANA_OR_HANGUL.search(description)
+    if chinese:
+        reasons.append("mô tả có chữ Hán")
+    if is_china:
+        return ChinaSignal(ChinaLevel.CHINA, tuple(reasons))
+    return ChinaSignal(ChinaLevel.CHINESE if chinese else ChinaLevel.NONE, tuple(reasons))
 
 
 # --- Hàm phụ ---------------------------------------------------------------------------------

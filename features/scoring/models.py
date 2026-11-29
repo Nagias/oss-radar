@@ -17,6 +17,10 @@ class ScoreCache(models.Model):
     quality = models.PositiveSmallIntegerField("Điểm Chất lượng")
     suspicion_points = models.PositiveSmallIntegerField("Điểm nghi star giả")
     suspicion_level = models.CharField("Mức nghi star giả", max_length=12)
+    # F-004 gói 3: "china" / "chinese" / "none"; chuỗi rỗng = chưa tính (từ công thức bản 2).
+    china_level = models.CharField(
+        "Mức Trung Quốc", max_length=10, blank=True, default="", db_index=True
+    )
     formula_version = models.PositiveSmallIntegerField("Phiên bản công thức")
     computed_at = models.DateTimeField("Tính lúc")
 

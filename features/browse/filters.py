@@ -60,6 +60,7 @@ class BrowseFilters:
     show_suspicious: bool = False
     unclassified: bool = False
     commercial: bool = False
+    china: bool = False  # chỉ repo mức "Trung Quốc" hoặc "Tiếng Trung" (F-004, gói 3)
     scan: int | None = None
     sort: str = ""
     page: int = 1
@@ -106,6 +107,8 @@ def params(filters: BrowseFilters, *, saved_only: bool = False) -> list[tuple[st
         ("commercial", filters.commercial),
         ("unclassified", filters.unclassified),
         ("show_suspicious", filters.show_suspicious),
+        # Ô mới đặt sau cùng và chỉ ghi khi bật: góc nhìn đã lưu giữ nguyên chuỗi.
+        ("china", filters.china),
     ):
         if flag:
             pairs.append((name, "on"))
