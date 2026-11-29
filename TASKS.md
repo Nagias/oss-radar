@@ -204,4 +204,4 @@ thật 10 truy vấn tiếng Trung trên CSDL thật: kho 40.138 → 46.335 repo
   - [ ] PR, CI xanh, gộp
 - [ ] PR 2 — gói 1b (dán nhãn bằng luật)
 - [ ] PR 3 — gói 3 (đánh dấu và ô lọc repo Trung Quốc)
-- [ ] PR 4 — thiết kế F-016 "Hồ sơ quan tâm", chờ chủ dự án duyệt
+- [ ] PR 4 `docs/f016-ho-so-quan-tam` — bản nháp `docs/designs/2026-11-29-f016-ho-so-quan-tam.md` xong, chờ chủ dự án duyệt (6 điểm ở mục 3)
