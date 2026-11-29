@@ -349,5 +349,6 @@ test ở đâu, đang nợ gì.
 | F-003 | Làm giàu: số contributor, tổ chức đứng sau, xác minh tổ chức, quốc gia | tìm đúng |
 | F-014 | Lọc kết quả kém: repo đã đóng, bỏ hoang, ít star không tăng, lạc đề — ẩn mặc định, có lý do (gói 2) | không rác |
 | F-015 | Điểm gợi ý và tab Gợi ý theo "Dành cho ai", tính bằng luật (gói 4) | tìm đúng |
+| F-016 | Hồ sơ quan tâm: bật / tắt nhóm, gắn truy vấn theo dõi với nhóm, thêm nhóm riêng bằng từ khoá, hồ sơ mẫu — thiết kế `docs/designs/2026-11-29-f016-ho-so-quan-tam.md` đã duyệt 2026-11-29, gói A đang làm | tìm đúng, tìm đủ |
 | F-008 | Nguồn khám phá phụ Exa, Tavily | tìm đủ |
 | F-009 | Thông báo rising star hằng ngày | rising star |
