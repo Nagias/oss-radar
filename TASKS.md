@@ -179,13 +179,19 @@
   - [x] Sổ sách: FEATURE_MAP (F-004 phần tìm, lộ trình F-013/F-014/F-015 thay F-007), QĐ-24
   - [x] Kiểm chứng: `poe check` (984 test); quét thật 10 truy vấn trên bản sao: 103 lượt gọi, 6.197 repo mới (86% mô tả
         chữ Hán); PR Nagias/oss-radar#14 gộp 2026-11-28; CSDL thật đã migrate (26 truy vấn)
-- [ ] Gói 1a `feat/f013-luat-phan-loai` — kế hoạch `docs/plans/2026-11-28-goi-1a-luat-phan-loai.md`
+- [x] Gói 1a `feat/f013-luat-phan-loai` — kế hoạch `docs/plans/2026-11-28-goi-1a-luat-phan-loai.md`
   - [x] Test đỏ trước; `keywords.toml` + `keywords.py` (E002), `rules.py`, `compare_rules_with_ai`, `--compare-rules`
   - [x] Chỉnh từ khoá theo số đo trên 39.830 nhãn AI: không xếp được 4,7%; Video 93 / 80, Ảnh 90 / 81, Game 82 / 83
         đạt; Agent 95 / 77, Công cụ lập trình 80 / 76 gần đạt; nhóm nhỏ đúng 70–82% nhưng bắt được 31–66%
   - [x] Đọc tay 50 repo ngẫu nhiên: 46 hợp lý, 4 lệch
-  - [x] PR Nagias/oss-radar#15, CI xanh, gộp
-- [ ] Gói 1b — ghi nhãn do luật gắn, nguồn "luật" / "AI", chạy trong lượt hằng ngày cho cả kho (F-013)
+  - [x] PR Nagias/oss-radar#15, CI xanh, gộp 2026-11-28
+- [x] Gói 1b `feat/f013-ghi-nhan-luat` — kế hoạch `docs/plans/2026-11-28-goi-1b-ghi-nhan-luat.md`
+  - [x] Test đỏ trước; cột `source` / `rules_version` (migration `taxonomy/0003`), `classify_catalog_by_rules`,
+        bước hằng ngày gọi luật cho cả kho trước chỗ kiểm khoá AI, lệnh `classify --rules`
+  - [x] Chạy thật trên bản sao (40.138 repo có nhãn AI + 6.197 repo tiếng Trung chưa nhãn): luật xếp được 5.159
+        (83%), 16 giây; lần hai không ghi lại gì; nhãn AI không đổi; đọc tay 30 repo → bổ sung từ khoá tiếng Trung
+  - [x] PR Nagias/oss-radar#16, CI xanh, gộp 2026-11-29; CSDL thật đã sao lưu, `migrate`, `classify --rules`: 5.159
+        repo có nhãn luật, 1.038 chưa xếp được, 40.138 nhãn AI giữ nguyên; chạy lần hai không ghi gì
 - [ ] Gói 2 — Luật A: lọc kết quả kém (F-014)
 - [ ] Gói 3 — đánh dấu repo Trung Quốc (F-004)
 - [ ] Gói 4 — điểm gợi ý và tab Gợi ý (F-015)
@@ -201,7 +207,15 @@ thật 10 truy vấn tiếng Trung trên CSDL thật: kho 40.138 → 46.335 repo
         7 / 14 / 30 ngày ở trang Khám phá; cột +14 ngày ở chi tiết lượt
   - [x] Kiểm chứng: `poe check` (1.057 test); CSDL thật đã sao lưu và migrate: 1.545 / 1.545 dòng có số 14 ngày, 0 dòng
         lệch; mở ba tab trong trình duyệt với mốc 14 và 30 ngày
-  - [ ] PR, CI xanh, gộp
-- [ ] PR 2 — gói 1b (dán nhãn bằng luật)
-- [ ] PR 3 — gói 3 (đánh dấu và ô lọc repo Trung Quốc)
-- [ ] PR 4 `docs/f016-ho-so-quan-tam` — bản nháp `docs/designs/2026-11-29-f016-ho-so-quan-tam.md` xong, chờ chủ dự án duyệt (6 điểm ở mục 3)
+  - [x] PR Nagias/oss-radar#18, CI xanh, gộp
+- [x] PR 2 — gói 1b: chủ dự án chọn giữ Nagias/oss-radar#16 (bộ từ khoá tiếng Trung tốt hơn), đóng
+      Nagias/oss-radar#19 (trùng việc); gỡ 4.976 nhãn và hai cột của #19 khỏi CSDL thật (sao lưu trước)
+- [x] PR 3 `feat/f004-goi-3-danh-dau-trung-quoc` — kế hoạch `docs/plans/2026-11-29-goi-3-danh-dau-trung-quoc.md`
+  - [x] Test đỏ trước; `china.toml` + `china.py` (E001), `china_signal`, `ScoreCache.china_level` (migration
+        `scoring/0002`), ô "Chỉ repo Trung Quốc" và nhãn Trung Quốc / Tiếng Trung trên mọi dòng Khám phá
+  - [x] Kiểm chứng trên bản sao CSDL thật: `rescore` 46.335 repo trong 12 giây; "Trung Quốc" 1.002, "Tiếng Trung"
+        8.478; đọc tay 30 mẫu: 30 hợp lý; trình duyệt: Toàn kho 9.449 repo, Trending 40 repo, không lỗi
+  - [x] PR Nagias/oss-radar#20, CI xanh, gộp; CSDL thật đã sao lưu, `migrate`, `rescore`: 1.002 / 8.478
+- [x] PR 4 `docs/f016-ho-so-quan-tam` — thiết kế `docs/designs/2026-11-29-f016-ho-so-quan-tam.md`; trợ lý độc lập rà
+      (10 điểm, đã xử lý); chủ dự án duyệt 2026-11-29 kể cả 5 đề xuất ở mục 3
+- [ ] F-016 gói A `feat/f016-goi-a-bat-tat-nhom` — kế hoạch `docs/plans/2026-11-29-f016-goi-a.md`

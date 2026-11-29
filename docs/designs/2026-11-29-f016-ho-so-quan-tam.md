@@ -1,6 +1,6 @@
 # Thiết kế: Hồ sơ quan tâm — tự chọn mảng cần quét và cần xem (F-016)
 
-Trạng thái: **bản nháp, chờ chủ dự án duyệt** (2026-11-29). Chưa có dòng code nào cho tính năng này. Bản này đã được
+Trạng thái: **chủ dự án đã duyệt 2026-11-29**, kể cả 5 đề xuất ở mục 3. Làm theo thứ tự gói A → B → C → D. Bản này đã được
 một trợ lý độc lập rà (10 điểm, mọi số liệu đếm trên CSDL thật 46.335 repo); cách xử lý từng điểm nằm ngay trong các
 mục dưới và tóm tắt ở mục 7.
 

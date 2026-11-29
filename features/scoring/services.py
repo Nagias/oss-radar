@@ -16,10 +16,13 @@ from django.utils import timezone
 from features.catalog import services as catalog
 from features.catalog.models import OwnerProfile, Repository
 from features.scoring import rules
+from features.scoring.china import load_china_lists
 from features.scoring.models import ScoreCache
 
 # Xuất lại cho tính năng khác: chúng chỉ được import `scoring.services` (CLAUDE.md, nguyên tắc 5).
 from features.scoring.rules import REVIEW_FROM as REVIEW_FROM
+from features.scoring.rules import ChinaLevel as ChinaLevel
+from features.scoring.rules import ChinaSignal as ChinaSignal
 from features.scoring.rules import GrowthFacts as GrowthFacts
 from features.scoring.rules import OwnerFacts, RepoFacts, Suspicion
 from features.scoring.rules import Score as Score
@@ -43,6 +46,7 @@ class RepoScores:
     quality: Score
     potential: Score | None  # None = chưa có số tăng star
     suspicion: Suspicion
+    china: ChinaSignal
 
 
 @dataclass(slots=True)
@@ -81,6 +85,7 @@ def score_repositories(
     moment = now if now is not None else timezone.now()
     growth = growth or {}
     profiles = catalog.owner_profiles_for(repo.owner_login for repo in repos)
+    china_lists = load_china_lists()
     scores: dict[int, RepoScores] = {}
     for repo in repos:
         facts = repo_facts(repo)
@@ -96,6 +101,12 @@ def score_repositories(
                 owner_missing=profile is not None and profile.is_missing,
                 now=moment,
             ),
+            china=rules.china_signal(
+                owner_login=repo.owner_login,
+                description=repo.description,
+                topics=[str(topic) for topic in repo.topics],
+                lists=china_lists,
+            ),
         )
     return scores
 
@@ -110,6 +121,16 @@ def with_cached_scores(repos: QuerySet[Repository]) -> QuerySet[Repository]:
         cached_quality=Subquery(cache.values("quality")[:1]),
         cached_level=Subquery(cache.values("suspicion_level")[:1]),
     )
+
+
+def repository_ids_from_china() -> QuerySet[ScoreCache, int]:
+    """Truy vấn con: id repo mức "Trung Quốc" hoặc "Tiếng Trung" theo điểm lưu sẵn (dùng `pk__in=`).
+
+    Repo chưa có điểm lưu sẵn (mới vào kho, chưa `rescore`) không có mặt.
+    """
+    return ScoreCache.objects.filter(
+        china_level__in=[ChinaLevel.CHINA, ChinaLevel.CHINESE]
+    ).values_list("repository_id", flat=True)
 
 
 def hide_high_suspicion(repos: QuerySet[Repository]) -> QuerySet[Repository]:
@@ -139,6 +160,7 @@ def refresh_scores(repos: QuerySet[Repository] | None = None) -> int:
                     quality=scores[repo.pk].quality.total,
                     suspicion_points=scores[repo.pk].suspicion.points,
                     suspicion_level=scores[repo.pk].suspicion.level,
+                    china_level=scores[repo.pk].china.level,
                     formula_version=rules.FORMULA_VERSION,
                     computed_at=now,
                 )
@@ -150,6 +172,7 @@ def refresh_scores(repos: QuerySet[Repository] | None = None) -> int:
                 "quality",
                 "suspicion_points",
                 "suspicion_level",
+                "china_level",
                 "formula_version",
                 "computed_at",
             ],

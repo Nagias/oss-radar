@@ -249,6 +249,8 @@ def active_chips(filters: BrowseFilters) -> list[Chip]:
         add("Chưa phân loại", "unclassified")
     if filters.show_suspicious:
         add("Hiện cả repo nghi star giả", "show_suspicious")
+    if filters.china:
+        add("Chỉ repo Trung Quốc", "china")
     if filters.window != f.DEFAULT_WINDOW:
         add(f"So sánh {filters.window} ngày", "window")
     if filters.scan is not None:
@@ -274,6 +276,7 @@ def has_more_filters(filters: BrowseFilters) -> bool:
             filters.commercial,
             filters.unclassified,
             filters.show_suspicious,
+            filters.china,
         )
     )
 
@@ -344,6 +347,8 @@ def _filtered(filters: BrowseFilters, repos: QuerySet[Repository]) -> QuerySet[R
         )
     if filters.commercial:
         repos = repos.filter(license_spdx__in=COMMERCIAL_LICENSES)
+    if filters.china:
+        repos = repos.filter(pk__in=scoring.repository_ids_from_china())
     if filters.scan is not None:
         repos = repos.filter(pk__in=discovery.repositories_seen_in([filters.scan]).values("pk"))
     return repos
