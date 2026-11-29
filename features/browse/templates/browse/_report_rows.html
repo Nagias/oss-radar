@@ -19,8 +19,8 @@
         <tr>
           <th class="num">#</th><th>Repo</th>
           <th class="num">Tiềm năng</th><th class="num">Chất lượng</th><th class="num">Nghi star giả</th>
-          <th class="num">Star</th><th class="num">+1 ngày</th><th class="num">+7 ngày</th><th class="num">+30 ngày</th>
-          <th class="num">Tăng 7 ngày</th><th>30 ngày qua</th>
+          <th class="num">Star</th><th class="num">+1 ngày</th><th class="num">+7 ngày</th><th class="num">+14 ngày</th><th class="num">+30 ngày</th>
+          <th class="num">% tăng {{ filters.window }} ngày</th><th>30 ngày qua</th>
         </tr>
       </thead>
       <tbody>
@@ -31,6 +31,7 @@
             <td>
               <a href="{{ repo.html_url }}" target="_blank" rel="noopener noreferrer"><strong>{{ repo.full_name }}</strong></a>
               {% if row.is_new_entry %}<span class="badge badge-new">Mới</span>{% endif %}
+              {% include "scoring/_china.html" with china=row.scores.china %}
               {% include "taxonomy/_labels.html" with labels=row.labels %}
               {% for label in row.flag_labels %}<span class="badge badge-flag">{{ label }}</span>{% endfor %}
               {% if repo.description %}<div class="desc">{{ repo.description|truncatechars:180 }}</div>{% endif %}
@@ -41,9 +42,10 @@
             <td class="num">{% include "scoring/_suspicion.html" with suspicion=row.scores.suspicion %}</td>
             <td class="num">{{ check.stars|intcomma }}</td>
             <td class="num">{% if check.gain_1d is not None %}+{{ check.gain_1d|intcomma }}{% else %}—{% endif %}</td>
-            <td class="num"><strong>+{{ check.gain_7d|intcomma }}</strong></td>
-            <td class="num">{% if check.gain_30d is not None %}+{{ check.gain_30d|intcomma }}{% else %}—{% endif %}</td>
-            <td class="num">{% if row.growth_percent is not None %}+{{ row.growth_percent|floatformat:"0" }}%{% else %}—{% endif %}</td>
+            {% include "browse/_gain_cell.html" with gain=check.gain_7d days=7 %}
+            {% include "browse/_gain_cell.html" with gain=check.gain_14d days=14 %}
+            {% include "browse/_gain_cell.html" with gain=check.gain_30d days=30 %}
+            <td class="num">{% if row.window_percent is not None %}+{{ row.window_percent|floatformat:"0" }}%{% else %}—{% endif %}</td>
             <td>
               <svg class="spark" viewBox="0 0 120 24" width="120" height="24" role="img" aria-label="Star mới mỗi ngày trong 30 ngày qua">
                 <polyline points="{{ row.sparkline }}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />

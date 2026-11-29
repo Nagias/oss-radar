@@ -522,6 +522,7 @@ class _DailyRunner:
                 source=RisingCheck.Source.HISTORY,
                 gain_1d=gains.gain_1d,
                 gain_7d=gains.gain_7d,
+                gain_14d=gains.gain_14d,
                 gain_30d=gains.gain_30d,
                 series=list(gains.series),
                 window_end=window_end,

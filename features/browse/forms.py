@@ -7,8 +7,10 @@ from django.http import QueryDict
 
 from features.browse.filters import (
     DEFAULT_TAB,
+    DEFAULT_WINDOW,
     SORT_LABELS,
     TABS,
+    WINDOWS,
     BrowseFilters,
     canonical_query,
 )
@@ -43,10 +45,18 @@ class BrowseForm(forms.Form):
     commercial = forms.BooleanField(label="Giấy phép cho phép dùng thương mại", required=False)
     unclassified = forms.BooleanField(label="Chỉ repo chưa phân loại", required=False)
     show_suspicious = forms.BooleanField(label="Hiện cả repo nghi star giả", required=False)
+    china = forms.BooleanField(label="Chỉ repo Trung Quốc", required=False)
     scan = forms.IntegerField(
         label="Lần quét", required=False, min_value=1, max_value=10**9, widget=forms.HiddenInput
     )
     sort = forms.ChoiceField(label="Sắp theo", required=False, choices=list(SORT_LABELS.items()))
+    window = forms.TypedChoiceField(
+        label="So sánh trong",
+        required=False,
+        choices=[(str(days), f"{days} ngày") for days in WINDOWS],
+        coerce=int,
+        empty_value=None,
+    )
     page = forms.IntegerField(
         label="Trang", required=False, min_value=1, max_value=10**6, widget=forms.HiddenInput
     )
@@ -79,10 +89,12 @@ class BrowseForm(forms.Form):
             commercial=bool(data.get("commercial")),
             unclassified=bool(data.get("unclassified")),
             show_suspicious=bool(data.get("show_suspicious")),
+            china=bool(data.get("china")),
             scan=data.get("scan"),
             sort=data.get("sort") or "",
             page=data.get("page") or 1,
             view=data.get("view"),
+            window=data.get("window") or DEFAULT_WINDOW,
         )
 
 

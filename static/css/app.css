@@ -272,6 +272,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); widt
   background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border);
 }
 .badge-danger, .status-failed { background: var(--err-bg); color: var(--err); border-color: color-mix(in srgb, var(--err) 25%, transparent); }
+/* Mức Trung Quốc / Tiếng Trung (F-004): chỉ để nhận biết, không phải cảnh báo → màu trung tính, chữ đậm. */
+.badge-china { color: var(--text); font-weight: 600; cursor: help; }
 h1 .status, h2 .status { vertical-align: middle; margin-left: 8px; }
 
 .topics { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }

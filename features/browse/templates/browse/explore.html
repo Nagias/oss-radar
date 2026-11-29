@@ -29,6 +29,9 @@
     Báo cáo ngày {{ page.run.day|date:"d/m/Y" }}{% if page.window_start %} · số tăng star theo lịch sử GitHub, ngày UTC {{ page.window_start|date:"d/m" }}–{{ page.run.window_end|date:"d/m" }}{% endif %}
   </p>
 {% endif %}
+{% if filters.window != default_window %}
+  <p class="muted small">Danh sách vẫn chọn theo luật {{ default_window }} ngày; đang so sánh và sắp theo {{ filters.window }} ngày.</p>
+{% endif %}
 
 <section class="card">
   <form method="get" action="{% url 'browse:explore' %}" class="filter-form browse-filters" data-autosubmit data-clean-query>
@@ -47,6 +50,12 @@
         <label for="id_sort">Sắp theo</label>
         <select id="id_sort" name="sort">
           {% for value, label in sorts.items %}<option value="{{ value }}"{% if value == page.sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="id_window">So sánh trong</label>
+        <select id="id_window" name="window">
+          {% for days in windows %}<option value="{{ days }}"{% if days == filters.window %} selected{% endif %}>{{ days }} ngày</option>{% endfor %}
         </select>
       </div>
       <button type="submit">Lọc</button>
@@ -68,7 +77,7 @@
     </fieldset>
     <p class="muted small">
       Chọn nhiều nhóm trong cùng một ô là "hoặc"; chọn ở cả hai ô là "và" — ví dụ (Marketer hoặc Nhà sáng tạo) và Video.
-      Nhiều từ trong ô tìm là "và": repo phải khớp mọi từ. Số cạnh mỗi nhóm đếm cả kho.
+      Nhiều từ trong ô tìm là "và": repo phải khớp mọi từ. Số cạnh mỗi nhóm đếm trong danh sách đang xem (tab và các ô lọc khác), không tính các nhóm đang tick ở cùng ô.
     </p>
 
     <div class="field-grid compact">
@@ -95,6 +104,7 @@
       <label class="chip-check"><input type="checkbox" name="commercial"{% if filters.commercial %} checked{% endif %}> Giấy phép cho phép dùng thương mại (MIT, Apache, BSD…)</label>
       <label class="chip-check"><input type="checkbox" name="unclassified"{% if filters.unclassified %} checked{% endif %}> Chỉ repo chưa phân loại <span class="muted small">{{ unclassified_count|intcomma }}</span></label>
       <label class="chip-check"><input type="checkbox" name="show_suspicious"{% if filters.show_suspicious %} checked{% endif %}> Hiện cả repo nghi star giả</label>
+      <label class="chip-check" title="Repo của tổ chức Trung Quốc trong danh sách, có chủ đề nền tảng Trung Quốc (douyin, wechat…), hoặc mô tả bằng chữ Hán"><input type="checkbox" name="china"{% if filters.china %} checked{% endif %}> Chỉ repo Trung Quốc</label>
     </div>
     </details>
 

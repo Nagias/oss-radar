@@ -43,6 +43,22 @@ def test_refresh_stores_scores_equal_to_live_scores() -> None:
     assert ScoreCache.objects.get(repository=risky).suspicion_level == "high"
 
 
+def test_refresh_stores_the_china_level_equal_to_the_live_one() -> None:
+    chinese = store(11, description="利用大模型生成短视频")
+    platform = store(12, topics=("douyin",))
+    plain = store(13, description="An agent framework", topics=())
+
+    services.refresh_scores()
+
+    live = services.score_repositories([chinese, platform, plain])
+    for repo in (chinese, platform, plain):
+        assert ScoreCache.objects.get(repository=repo).china_level == live[repo.pk].china.level
+    assert list(
+        ScoreCache.objects.order_by("repository__github_id").values_list("china_level", flat=True)
+    ) == ["chinese", "china", "none"]
+    assert set(services.repository_ids_from_china()) == {chinese.pk, platform.pk}
+
+
 def test_refresh_again_overwrites_without_duplicates() -> None:
     repo = store(3, stars=100)
     services.refresh_scores()

@@ -19,8 +19,8 @@ test ở đâu, đang nợ gì.
 | F-006 | Chấm điểm Chất lượng / Tiềm năng có giải thích, lọc star giả (ẩn "Nghi cao", có nút hiện), hồ sơ chủ repo cho rising star | Chạy thật | `features/scoring/` | Cột điểm ở trang Khám phá `/`, chi tiết lượt `/rising/runs/<id>/` và `/scans/<id>/`; bước "Lấy hồ sơ chủ repo" của lượt hằng ngày | `features/scoring/tests/`, `features/rising/tests/test_owners.py` | — |
 | F-010 | Phân loại repo theo nhóm bằng AI (Gemini qua 9router) + trang Kho repo lọc và sắp toàn kho | Chạy thật | `features/taxonomy/`, `features/browse/` | Web `/?tab=all` (tab Toàn kho của Khám phá); nhãn ở mọi bảng repo; lệnh `manage.py classify` | `features/taxonomy/tests/`, `features/browse/tests/` | — |
 | F-011 | Trending mọi cỡ: repo từ 1.000 star (và repo nhỏ tăng mạnh) tăng ≥ 200 star và ≥ 2% trong 7 ngày, xác minh bằng lịch sử star chính thức, ngân sách riêng | Chạy thật | `features/rising/` | Bước 7 "Xác minh trending" của lượt hằng ngày; tab Trending ở `/` (Khám phá); cột Trending ở `/rising/watch/`; lệnh `manage.py daily` | `features/rising/tests/test_trending.py`, `test_growth.py` | — |
-| F-012 | Trang Khám phá: 3 tab Trending / Đang lên / Toàn kho chung ô tìm (nhiều từ, cả chủ đề) và bộ lọc, chip gỡ từng ô; Góc nhìn đã lưu ở thanh bên | Chạy thật | `features/browse/` | Web `/` (`?tab=trending\|rising\|all`), `/views/`; thanh bên mục Góc nhìn; `/repos/`, `/rising/` cũ chuyển hướng 302 | `features/browse/tests/test_explore.py`, `test_saved_views.py`, `test_canonical.py`, `test_context_processor.py` | — |
-| F-004 | Repo Trung Quốc — phần tìm: 10 truy vấn theo dõi tiếng Trung chạy cùng lượt hằng ngày (phần đánh dấu và ô lọc: gói 3 của bộ luật) | Phần tìm: chạy thật | `features/rising/` | Trang `/rising/watch/` (dòng 17–26, sửa / tắt được); lượt hằng ngày | `features/rising/tests/test_watch_seed_china.py` | — |
+| F-012 | Trang Khám phá: 3 tab Trending / Đang lên / Toàn kho chung ô tìm (nhiều từ, cả chủ đề) và bộ lọc, chip gỡ từng ô; Góc nhìn đã lưu ở thanh bên; so sánh và sắp theo mốc 7 / 14 / 30 ngày | Chạy thật | `features/browse/` | Web `/` (`?tab=trending\|rising\|all`, `&window=14\|30`), `/views/`; thanh bên mục Góc nhìn; `/repos/`, `/rising/` cũ chuyển hướng 302 | `features/browse/tests/test_explore.py`, `test_windows.py`, `test_saved_views.py`, `test_canonical.py`, `test_context_processor.py` | — |
+| F-004 | Repo Trung Quốc: 10 truy vấn theo dõi tiếng Trung chạy cùng lượt hằng ngày (phần tìm); hai mức "Trung Quốc" / "Tiếng Trung" có lý do, nhãn trên dòng, ô lọc "Chỉ repo Trung Quốc" (gói 3) | Chạy thật | `features/rising/`, `features/scoring/`, `features/browse/` | Trang `/rising/watch/` (dòng 17–26); ô "Chỉ repo Trung Quốc" ở `/` (`&china=on`); nhãn trên mọi dòng Khám phá | `features/rising/tests/test_watch_seed_china.py`, `features/scoring/tests/test_china.py`, `features/browse/tests/test_china_filter.py` | — |
 | F-013 | Phân loại bằng luật từ khoá, không cần AI: repo chưa có nhãn được luật gắn nhãn (ghi rõ nguồn luật / AI, không ghi đè AI), chạy cho cả kho trong lượt hằng ngày | Chạy thật | `features/taxonomy/` | Bước "Phân loại repo" của lượt hằng ngày; lệnh `manage.py classify --rules`, `--compare-rules` | `features/taxonomy/tests/test_rules.py`, `test_keywords.py`, `test_rule_labelling.py`, `features/rising/tests/test_classify_step.py` | — |
 
 ## Mô-đun lõi và cửa ra ngoài
@@ -68,7 +68,7 @@ test ở đâu, đang nợ gì.
   (83%), 1.038 chưa xếp được; 16 giây; chạy lần hai không ghi lại gì; nhãn AI của 40.138 repo không đổi.
 - **Nợ liên quan:** không có.
 
-### F-004 — Repo Trung Quốc (phần tìm)
+### F-004 — Repo Trung Quốc (phần tìm, gói 0; đánh dấu và ô lọc, gói 3)
 - **Phục vụ vế nào của mục tiêu:** tìm đủ (mục tiêu gốc: "nghiên cứu nhiều hơn các repo đến từ Trung Quốc"; đo
   2026-11-28: chỉ ~10% kho có dấu hiệu Trung Quốc vì cả 16 truy vấn đầu đều là topic tiếng Anh).
 - **Người dùng làm gì → thấy gì:** không làm gì thêm — lượt hằng ngày quét thêm 10 truy vấn: `智能体`, `大模型`, `提示词`,
@@ -81,8 +81,17 @@ test ở đâu, đang nợ gì.
 - **Phụ thuộc:** F-005 (lượt hằng ngày), F-002 (quét sâu).
 - **Kiểm chứng tự động:** `features/rising/tests/test_watch_seed_china.py`, `test_watch_seed.py`.
 - **Kiểm chứng tay:** `uv run python manage.py scan "智能体" --min-stars 20 --budget 50`; mở `/rising/watch/`.
-- **Còn lại (thiết kế `docs/designs/2026-11-28-f013-f015-bo-luat.md`):** gói 3 — hai mức "Tiếng Trung" / "Trung Quốc",
-  nhãn trên dòng, ô lọc "Chỉ repo Trung Quốc".
+- **Đánh dấu (gói 3, 2026-11-29):** hàm thuần `scoring.rules.china_signal` cho hai mức kèm mọi lý do: "Trung
+  Quốc" khi chủ repo là tổ chức trong `features/scoring/china.toml` (`orgs`) hoặc có chủ đề nền tảng Trung Quốc
+  (`topics`: douyin, wechat, xiaohongshu, feishu, bilibili, gitee…); "Tiếng Trung" khi mô tả có chữ Hán mà không có
+  kana / hangul. Chỉ có tên mô hình (deepseek, qwen) thì không tính. `china.toml` sửa tay, đọc chặt (`china.py`), hỏng
+  thì `manage.py check` báo `scoring.E001`. `RepoScores.china` tính trực tiếp cho dòng đang hiện (nhãn
+  `scoring/_china.html`, di chuột thấy lý do); `ScoreCache.china_level` (migration `scoring/0002`,
+  `FORMULA_VERSION = 2`) để lọc trong CSDL ở cả ba tab qua `scoring.repository_ids_from_china()`. Ô `china` của trang
+  Khám phá ghi sau cùng, chỉ khi bật (góc nhìn đã lưu giữ nguyên chuỗi).
+- **Số đo gói 3 (bản sao CSDL thật 2026-11-29, 46.335 repo, `rescore` 12 giây):** "Trung Quốc" 1.002 repo, "Tiếng
+  Trung" 8.478 repo (tổng khoảng 20% kho). Đọc tay 15 mẫu mỗi mức: 30 / 30 hợp lý. Location / company của chủ repo
+  vẫn để F-003.
 - **Nợ liên quan:** không có.
 
 ### F-012 — Trang Khám phá và Góc nhìn đã lưu
@@ -94,8 +103,13 @@ test ở đâu, đang nợ gì.
     đặt lại cách sắp và trang.
   - Gõ từ khoá (phím `/`), tick nhóm, chọn ngôn ngữ / star / ngày tạo / giấy phép; bộ lọc đang bật hiện thành chip
     có ✕ để gỡ riêng, kèm "Xoá tất cả".
-  - Mỗi dòng Trending / Đang lên có số tăng +1/+7/+30 ngày, %, biểu đồ 30 ngày, cờ cảnh giác, nhãn "Mới", dòng "Vì
-    sao có mặt", điểm có giải thích.
+  - Mỗi dòng Trending / Đang lên có số tăng +1/+7/+14/+30 ngày, %, biểu đồ 30 ngày, cờ cảnh giác, nhãn "Mới", dòng
+    "Vì sao có mặt", điểm có giải thích.
+  - Ô **So sánh trong** 7 / 14 / 30 ngày (2026-11-29): đổi cột "% tăng", cách sắp "Tăng N ngày" / "% tăng N ngày",
+    cột "+N ngày" của tab Toàn kho và khoảng ngày ở đầu trang; số của mốc đang chọn in đậm. Chỉ để xem và sắp: tập repo
+    của Trending / Đang lên vẫn chọn theo luật 7 ngày (trang ghi rõ khi mốc khác 7). Ô này giữ khi chuyển tab, có chip
+    gỡ, chỉ ghi vào góc nhìn khi khác 7. Số 14 ngày là cột `RisingCheck.gain_14d` (migration `rising/0007` điền lại từ
+    chuỗi 30 ngày đã lưu, không gọi GitHub).
   - Đặt tên rồi bấm **Lưu góc nhìn**; góc nhìn hiện ở thanh bên (mục Góc nhìn), bấm là mở lại. Đổi bộ lọc khi đang mở
     một góc thì có nút "Cập nhật «tên»". Trang **Quản lý** (`/views/`) để đổi tên, xoá (có hỏi lại).
   - Báo cáo rising cũ thành trang chi tiết từng lượt (`/rising/runs/<id>/`), mở từ trang Theo dõi.
@@ -115,7 +129,8 @@ test ở đâu, đang nợ gì.
 - **Đường cũ:** `/repos/?…` → `/?tab=all&…` (`rising_only` → tab Đang lên, `trending_only` → tab Trending);
   `/rising/?day=` → chi tiết lượt ngày đó (không có thì Theo dõi); `/rising/` → `/?tab=rising`. Đều 302.
 - **Kiểm chứng tự động:** `features/browse/tests/test_explore.py` (tập repo từng tab, lọc chung, tìm nhiều từ, cách
-  sắp, ẩn "Nghi cao", trang trống, chia trang, số câu truy vấn cố định, link tab, chip), `test_saved_views.py`,
+  sắp, ẩn "Nghi cao", trang trống, chia trang, số câu truy vấn cố định, link tab, chip), `test_windows.py` (mốc 7 / 14 /
+  30 ngày), `features/rising/tests/test_gain_14d_migration.py`, `test_saved_views.py`,
   `test_canonical.py`, `test_context_processor.py`, `features/rising/tests/test_views.py` (chi tiết lượt, chuyển
   hướng), `test_report.py` (`latest_report_rows`).
 - **Kiểm chứng tay:** mở `/`, chuyển tab, gõ "video agent", lưu góc nhìn, mở lại từ thanh bên.
@@ -150,7 +165,8 @@ test ở đâu, đang nợ gì.
   (ẩn "Nghi cao" trên cả kho, lọc giấy phép cho phép dùng thương mại).
 - **Người dùng làm gì → thấy gì:**
   - Mở tab **Toàn kho** của trang Khám phá (`/?tab=all`, F-012; `/repos/` cũ chuyển hướng), tick nhóm "Dành cho
-    ai" / "Làm được gì" (mỗi nhóm có số repo).
+    ai" / "Làm được gì" (mỗi nhóm có số repo, đếm trong danh sách đang xem: theo tab và các ô lọc khác,
+    không tính các nhóm đang tick ở cùng ô).
   - Lọc thêm theo từ khoá, ngôn ngữ, star, ngày tạo, giấy phép thương mại, chỉ rising star, chưa phân loại.
   - Sắp theo star, fork, tăng 7 ngày, Chất lượng, mới tạo, mới đẩy code; 50 repo/trang.
   - Mỗi dòng có nhãn: bấm nhãn = lọc theo nhãn đó, di chuột = lý do AI xếp.
@@ -331,7 +347,6 @@ test ở đâu, đang nợ gì.
 | Mã dự kiến | Tính năng | Phục vụ |
 |---|---|---|
 | F-003 | Làm giàu: số contributor, tổ chức đứng sau, xác minh tổ chức, quốc gia | tìm đúng |
-| F-004 (gói 3) | Đánh dấu repo Trung Quốc bằng luật: hai mức "Tiếng Trung" / "Trung Quốc", nhãn, ô lọc (location của chủ repo: để F-003) | tìm đúng |
 | F-014 | Lọc kết quả kém: repo đã đóng, bỏ hoang, ít star không tăng, lạc đề — ẩn mặc định, có lý do (gói 2) | không rác |
 | F-015 | Điểm gợi ý và tab Gợi ý theo "Dành cho ai", tính bằng luật (gói 4) | tìm đúng |
 | F-008 | Nguồn khám phá phụ Exa, Tavily | tìm đủ |

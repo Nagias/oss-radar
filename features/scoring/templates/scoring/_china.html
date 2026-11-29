@@ -1,0 +1,1 @@
+{% comment %}Nhãn mức Trung Quốc / Tiếng Trung; di chuột thấy lý do. Biến: china (ChinaSignal). Mức "none" thì không hiện gì.{% endcomment %}{% if china.level != "none" %}<span class="badge badge-china" title="{{ china.reasons|join:'; ' }}">{{ china.level.label }}</span>{% endif %}

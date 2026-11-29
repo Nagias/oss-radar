@@ -194,3 +194,25 @@
 - [ ] Gói 2 — Luật A: lọc kết quả kém (F-014)
 - [ ] Gói 3 — đánh dấu repo Trung Quốc (F-004)
 - [ ] Gói 4 — điểm gợi ý và tab Gợi ý (F-015)
+
+## Mốc 14/30 ngày, nhãn bằng luật, lọc repo Trung Quốc, hồ sơ quan tâm (2026-11-29)
+
+Chủ dự án duyệt kế hoạch 4 PR ngày 2026-11-29: mốc 14/30 ngày chỉ để xem và sắp (luật chọn vẫn 7 ngày); sau đó gói 1b,
+gói 3 của bộ luật; cuối cùng viết thiết kế F-016 "Hồ sơ quan tâm" rồi dừng chờ duyệt. Trước đó (đêm 28/11) đã quét
+thật 10 truy vấn tiếng Trung trên CSDL thật: kho 40.138 → 46.335 repo, repo có chữ Hán 3.995 → 9.319.
+
+- [ ] PR 1 `feat/moc-14-30-ngay` — kế hoạch `docs/plans/2026-11-29-moc-14-30-ngay.md`
+  - [x] Test đỏ trước; cột `RisingCheck.gain_14d` + migration `rising/0007` (điền từ chuỗi 30 ngày); ô "So sánh trong"
+        7 / 14 / 30 ngày ở trang Khám phá; cột +14 ngày ở chi tiết lượt
+  - [x] Kiểm chứng: `poe check` (1.057 test); CSDL thật đã sao lưu và migrate: 1.545 / 1.545 dòng có số 14 ngày, 0 dòng
+        lệch; mở ba tab trong trình duyệt với mốc 14 và 30 ngày
+  - [x] PR Nagias/oss-radar#18, CI xanh, gộp
+- [x] PR 2 — gói 1b: chủ dự án chọn giữ Nagias/oss-radar#16 (bộ từ khoá tiếng Trung tốt hơn), đóng
+      Nagias/oss-radar#19 (trùng việc); gỡ 4.976 nhãn và hai cột của #19 khỏi CSDL thật (sao lưu trước)
+- [ ] PR 3 `feat/f004-goi-3-danh-dau-trung-quoc` — kế hoạch `docs/plans/2026-11-29-goi-3-danh-dau-trung-quoc.md`
+  - [x] Test đỏ trước; `china.toml` + `china.py` (E001), `china_signal`, `ScoreCache.china_level` (migration
+        `scoring/0002`), ô "Chỉ repo Trung Quốc" và nhãn Trung Quốc / Tiếng Trung trên mọi dòng Khám phá
+  - [x] Kiểm chứng trên bản sao CSDL thật: `rescore` 46.335 repo trong 12 giây; "Trung Quốc" 1.002, "Tiếng Trung"
+        8.478; đọc tay 30 mẫu: 30 hợp lý; trình duyệt: Toàn kho 9.449 repo, Trending 40 repo, không lỗi
+  - [x] PR Nagias/oss-radar#20, CI xanh, gộp; CSDL thật đã sao lưu, `migrate`, `rescore`: 1.002 / 8.478
+- [ ] PR 4 — thiết kế F-016 "Hồ sơ quan tâm", chờ chủ dự án duyệt

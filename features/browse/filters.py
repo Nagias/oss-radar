@@ -33,6 +33,13 @@ TAB_SORTS = {
 }
 # Tìm nhiều từ (VÀ): giữ tối đa 5 từ đầu để câu truy vấn CSDL không phình theo chữ người gõ.
 MAX_SEARCH_WORDS = 5
+# Mốc so sánh số tăng (chỉ để xem và sắp; luật chọn rising / trending vẫn theo 7 ngày). Giữ cùng giá
+# trị với `rising.growth.WINDOWS` — test kiểm hai nơi khớp nhau (`filters` là hàm thuần, không
+# import tính năng khác).
+WINDOWS = (7, 14, 30)
+DEFAULT_WINDOW = 7
+# Cách sắp có số ngày trong tên: đổi theo mốc đang chọn.
+_WINDOWED_SORTS = {"gain": "Tăng {days} ngày", "percent": "% tăng {days} ngày"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,10 +60,12 @@ class BrowseFilters:
     show_suspicious: bool = False
     unclassified: bool = False
     commercial: bool = False
+    china: bool = False  # chỉ repo mức "Trung Quốc" hoặc "Tiếng Trung" (F-004, gói 3)
     scan: int | None = None
     sort: str = ""
     page: int = 1
     view: int | None = None
+    window: int = DEFAULT_WINDOW
 
     @property
     def effective_sort(self) -> str:
@@ -98,11 +107,16 @@ def params(filters: BrowseFilters, *, saved_only: bool = False) -> list[tuple[st
         ("commercial", filters.commercial),
         ("unclassified", filters.unclassified),
         ("show_suspicious", filters.show_suspicious),
+        # Ô mới đặt sau cùng và chỉ ghi khi bật: góc nhìn đã lưu giữ nguyên chuỗi.
+        ("china", filters.china),
     ):
         if flag:
             pairs.append((name, "on"))
     if filters.effective_sort != TAB_SORTS[filters.tab][0]:
         pairs.append(("sort", filters.effective_sort))
+    # Sau mọi ô có từ trước và chỉ khi khác mặc định: góc nhìn đã lưu giữ nguyên chuỗi.
+    if filters.window != DEFAULT_WINDOW:
+        pairs.append(("window", str(filters.window)))
     if not saved_only:
         if filters.scan is not None:
             pairs.append(("scan", str(filters.scan)))
@@ -111,6 +125,13 @@ def params(filters: BrowseFilters, *, saved_only: bool = False) -> list[tuple[st
         if filters.page > 1:
             pairs.append(("page", str(filters.page)))
     return pairs
+
+
+def sort_label(sort: str, window: int = DEFAULT_WINDOW) -> str:
+    """Tên cách sắp; cách sắp theo số tăng ghi đúng mốc đang chọn ("Tăng 14 ngày")."""
+    if sort in _WINDOWED_SORTS:
+        return _WINDOWED_SORTS[sort].format(days=window)
+    return SORT_LABELS[sort]
 
 
 def link(base: str, filters: BrowseFilters) -> str:

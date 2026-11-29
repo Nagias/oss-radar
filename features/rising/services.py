@@ -150,6 +150,12 @@ from features.rising.growth import (
 from features.rising.growth import (
     TRENDING_MIN_PERCENT_7D as TRENDING_MIN_PERCENT_7D,
 )
+from features.rising.growth import (
+    WINDOW_DAYS as WINDOW_DAYS,
+)
+from features.rising.growth import (
+    WINDOWS as WINDOWS,
+)
 from features.rising.models import (
     DailyRun as DailyRun,
 )
