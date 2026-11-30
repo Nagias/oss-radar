@@ -20,7 +20,7 @@ from features.interests import services as interests
 from features.rising._common import _owner_budget, _trending_budget, _verify_budget
 from features.rising.models import WatchQuery, WatchQueryGroup
 from features.taxonomy.categories import AXES
-from features.taxonomy.services import load_taxonomy
+from features.taxonomy.services import all_groups
 from integrations.github.pacing import MIN_INTERVAL_ANONYMOUS, MIN_INTERVAL_WITH_TOKEN
 
 LADDER = tuple(sorted(budget for budget, _label in discovery.BUDGET_CHOICES))  # 1, 50, 300, 1.000
@@ -54,7 +54,7 @@ def group_pairs(watch: WatchQuery) -> list[tuple[str, str]]:
 
 def set_watch_groups(watch: WatchQuery, pairs: Sequence[tuple[str, str]]) -> None:
     """Đặt lại nhóm của một truy vấn. Mã lạ hoặc lớp lạ → `ValueError` (form đã kiểm trước)."""
-    taxonomy = load_taxonomy()
+    taxonomy = all_groups()
     for axis, code in pairs:
         typed = next((known for known in AXES if known == axis), None)
         if typed is None or code not in taxonomy.codes(typed):
@@ -70,7 +70,7 @@ def resting_note(pairs: Sequence[tuple[str, str]], profile: interests.Profile) -
     """Lý do truy vấn đang nghỉ; `None` = chạy (không gắn nhóm, hoặc còn nhóm đang bật)."""
     if not pairs or any(not profile.is_disabled(axis, code) for axis, code in pairs):
         return None
-    taxonomy = load_taxonomy()
+    taxonomy = all_groups()
     names = ", ".join(taxonomy.name_of(code) or code for _axis, code in sorted(pairs))
     return RESTING_NOTE.format(names=names)
 

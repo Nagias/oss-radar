@@ -231,10 +231,8 @@ def tab_links(filters: BrowseFilters) -> list[TabLink]:
 
 def active_chips(filters: BrowseFilters) -> list[Chip]:
     """Các ô lọc đang bật, mỗi ô một chip có link gỡ riêng ô đó (gỡ không cần JavaScript)."""
-    names = {
-        category.code: category.name
-        for category in (*taxonomy.load_taxonomy().audience, *taxonomy.load_taxonomy().aspects)
-    }
+    groups = taxonomy.all_groups()  # gồm cả nhóm riêng (F-016 gói C)
+    names = {category.code: category.name for category in (*groups.audience, *groups.aspects)}
     chips: list[Chip] = []
 
     def add(label: str, field_name: str, value: str | None = None) -> None:
@@ -427,7 +425,7 @@ def _group_counts(
             counted[variant] = taxonomy.label_counts(listed(variant))
         return counted[variant]
 
-    groups = taxonomy.load_taxonomy()
+    groups = taxonomy.all_groups()
     by_audience = within(replace(filters, audience=()))
     by_aspects = within(replace(filters, aspects=()))
     unlabelled = within(replace(filters, audience=(), aspects=(), unclassified=False))

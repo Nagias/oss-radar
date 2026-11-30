@@ -10,7 +10,7 @@ from features.browse.forms import BrowseForm, SavedViewForm
 from features.browse.models import SavedView
 from features.interests import services as interests
 from features.rising import services as rising
-from features.taxonomy.services import load_taxonomy
+from features.taxonomy.services import all_groups
 
 
 @require_GET
@@ -36,7 +36,7 @@ def explore(request: HttpRequest) -> HttpResponse:
     form = BrowseForm(request.GET or None)
     filters = form.filters()
     page = services.explore(filters)
-    taxonomy = load_taxonomy()
+    taxonomy = all_groups()
     profile = interests.profile()
     context = {
         "form": form,

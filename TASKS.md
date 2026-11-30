@@ -225,10 +225,18 @@ thật 10 truy vấn tiếng Trung trên CSDL thật: kho 40.138 → 46.335 repo
         (thiết kế đo 25.940 trước khi gói 1b gắn lại nhãn); trình duyệt trên bản sao không có việc định kỳ: bấm Tắt →
         Toàn kho 46.234 → 20.024 repo, "Đã ẩn 26.210", Trending ẩn 99, chi tiết lượt ẩn 111, hiện lại về đủ 46.234
   - [x] PR Nagias/oss-radar#22, CI xanh, gộp; CSDL thật đã sao lưu, `migrate` (chưa nhóm nào tắt)
-- [ ] F-016 gói B `feat/f016-goi-b-truy-van-theo-nhom` — kế hoạch `docs/plans/2026-11-30-f016-goi-b.md`
+- [x] F-016 gói B `feat/f016-goi-b-truy-van-theo-nhom` — kế hoạch `docs/plans/2026-11-30-f016-goi-b.md`
   - [x] Test đỏ trước; `WatchQueryGroup` (+ gắn sẵn 26 truy vấn), lượt hằng ngày bỏ truy vấn của nhóm tắt,
         ô "Thuộc nhóm", nút "Tăng mức quét", ước tính tối đa mỗi ngày
   - [x] Kiểm chứng: `poe check` (1.153 test); bản sao CSDL thật (không có việc định kỳ): 26 / 26 truy vấn chạy, tối
         đa 6.000 lượt; tắt Marketer + Mạng xã hội → 5 truy vấn marketing nghỉ, tối đa 5.000; bấm "Tăng mức quét" ở
         AI Agent: 4 truy vấn 300 → 1.000, 5 truy vấn 50 → 300, tối đa 9.050 (khớp "thêm 4.050" trang báo trước)
+  - [x] PR Nagias/oss-radar#23, CI xanh, gộp; CSDL thật đã sao lưu, `migrate`: 26 truy vấn có nhóm (37 dòng gắn)
+- [ ] F-016 gói C `feat/f016-goi-c-nhom-rieng` — kế hoạch `docs/plans/2026-11-30-f016-goi-c.md`
+  - [x] Test đỏ trước; `CustomGroup`, `RepoLabel.custom` (migration `taxonomy/0004`), `taxonomy/custom.py`, việc
+        định kỳ và lượt hằng ngày gắn nhãn nhóm riêng, phần "Thêm nhóm riêng" ở trang Mục quan tâm, QĐ-26
+  - [x] Kiểm chứng: `poe check` (1.176 test); bản sao CSDL thật: nhóm "Thương mại điện tử Trung Quốc" (淘宝, 拼多多,
+        shopify, 电商 / shop, store, cart) — xem trước 220 repo (2,7 giây) = gắn thật 220 (2,9 giây), 213 trong số đó
+        đã có nhãn AI / luật; chạy lại không đổi bỏ qua ngay; luật gốc gắn lại vẫn còn 220 / 220; đọc tay 20: 16 đúng,
+        4 chỉ nhắc 电商 như một công dụng; trình duyệt: xem trước "Giáo dục" 110 repo, lọc nhóm riêng 219 repo
   - [ ] PR, CI xanh, gộp; `migrate` CSDL thật

@@ -16,7 +16,7 @@ from features.rising._common import _SCAN_FINISHED, DAILY_RUN_AFTER, _needs_new_
 from features.rising.daily_run import _is_live
 from features.rising.models import DailyRun, DailyRunScan, WatchQuery
 from features.rising.report import _reported_runs
-from features.taxonomy.services import load_taxonomy
+from features.taxonomy.services import all_groups
 from integrations.github.pacing import (
     MIN_INTERVAL_ANONYMOUS,
     MIN_INTERVAL_WITH_TOKEN,
@@ -110,7 +110,7 @@ def watch_overview() -> list[WatchRow]:
         WatchQuery.objects.annotate(newest_link_id=Subquery(newest_link)).prefetch_related("groups")
     )
     profile = interests.profile()
-    taxonomy = load_taxonomy()
+    taxonomy = all_groups()
     links = DailyRunScan.objects.select_related("scan_run", "daily_run").in_bulk(
         [watch.newest_link_id for watch in watches if watch.newest_link_id is not None]
     )

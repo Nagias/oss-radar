@@ -48,6 +48,7 @@ def test_canonical_query_drops_defaults(filters: BrowseFilters, expected: str) -
     assert canonical_query(filters) == expected
 
 
+@pytest.mark.django_db  # form đọc nhóm riêng (F-016 gói C) trong CSDL
 def test_saved_query_reads_back_into_the_same_filters() -> None:
     back = services.filters_from_query(canonical_query(FULL))
 
@@ -56,6 +57,7 @@ def test_saved_query_reads_back_into_the_same_filters() -> None:
     )
 
 
+@pytest.mark.django_db
 def test_order_of_the_address_does_not_matter() -> None:
     one = services.filters_from_query("aspects=video&tab=rising&audience=marketer&audience=creator")
     two = services.filters_from_query("audience=creator&tab=rising&aspects=video&audience=marketer")

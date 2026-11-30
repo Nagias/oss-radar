@@ -10,6 +10,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from django.db import transaction
 from django.db.models import QuerySet
 
 from features.interests.models import DisabledGroup
@@ -46,6 +47,10 @@ class GroupRow:
     def can_disable(self) -> bool:
         return self.category.code not in KEEP_ON
 
+    @property
+    def is_custom(self) -> bool:
+        return taxonomy.is_custom_code(self.category.code)
+
 
 def profile() -> Profile:
     """Đọc hồ sơ (một câu truy vấn). Không giữ bộ nhớ đệm: luồng nền thấy ngay thay đổi."""
@@ -57,7 +62,7 @@ def set_enabled(axis: str, code: str, *, enabled: bool) -> None:
     typed_axis = next((known for known in AXES if known == axis), None)
     if typed_axis is None:
         raise ValueError(f"Không có lớp «{axis}» (chỉ có: {', '.join(AXES)}).")
-    if code not in taxonomy.load_taxonomy().codes(typed_axis):
+    if code not in taxonomy.all_groups().codes(typed_axis):
         raise ValueError(f"Nhóm «{code}» không có trong bộ nhóm của lớp «{axis}».")
     if enabled:
         DisabledGroup.objects.filter(axis=axis, code=code).delete()
@@ -67,12 +72,19 @@ def set_enabled(axis: str, code: str, *, enabled: bool) -> None:
     DisabledGroup.objects.get_or_create(axis=axis, code=code)
 
 
+def delete_custom_group(code: str) -> None:
+    """Xoá nhóm riêng (F-016 gói C) cùng nhãn của nó, và bỏ trạng thái tắt của nhóm nếu có."""
+    with transaction.atomic():
+        DisabledGroup.objects.filter(code=code).delete()
+        taxonomy.delete_custom_group(code)
+
+
 def group_rows() -> list[GroupRow]:
     """Mọi nhóm của hai lớp theo thứ tự bộ nhóm, kèm trạng thái và số repo.
 
     Số câu truy vấn cố định, không theo số nhóm.
     """
-    groups = taxonomy.load_taxonomy()
+    groups = taxonomy.all_groups()
     current = profile()
     counts = taxonomy.label_counts()
     only = taxonomy.single_label_counts()

@@ -636,6 +636,16 @@ class _DailyRunner:
             by_rules.removed,
             by_rules.unplaced,
         )
+        # Nhóm riêng (F-016 gói C): gắn lại cho cả kho để repo mới vào kho cũng có nhãn.
+        custom = taxonomy.apply_custom_labels(force=True)
+        if custom is not None and (custom.labelled or custom.removed):
+            logger.info(
+                "Lượt hằng ngày #%s: nhóm riêng gắn %s nhãn, gỡ %s",
+                self.run_id,
+                custom.labelled,
+                custom.removed,
+            )
+        self._check_in()
         if llm_configured():
             self._classify_repos()
         self._check_in(step=DailyRun.Step.REPORT)

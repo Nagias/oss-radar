@@ -49,6 +49,10 @@ class RepoLabel(models.Model):
     repository = models.ForeignKey(Repository, on_delete=models.CASCADE, related_name="labels")
     axis = models.CharField("Lớp", max_length=10, choices=Axis.choices)
     code = models.CharField("Mã nhóm", max_length=40)
+    # F-016 gói C: nhãn của nhóm riêng do người dùng thêm. Gắn cộng thêm, nguồn riêng: AI hay luật
+    # gốc gắn lại nhãn của repo thì không xoá dòng có `custom=True`.
+    custom = models.BooleanField("Nhãn nhóm riêng", default=False, db_index=True)
+    note = models.CharField("Lý do (nhóm riêng)", max_length=200, blank=True, default="")
 
     class Meta:
         constraints = [
@@ -123,3 +127,39 @@ class ClassifyRun(models.Model):
 
     def __str__(self) -> str:
         return f"Phân loại #{self.pk} ({self.get_origin_display()}, {self.get_status_display()})"
+
+
+class CustomGroup(models.Model):
+    """Nhóm riêng người dùng thêm ở lớp "Làm được gì" (F-016 gói C). Nhãn do luật từ khoá gắn.
+
+    Mã `u_<số>` tự sinh từ khoá chính (không dùng lại sau khi xoá). Không bao giờ gửi cho AI và
+    không đổi `version` của `categories.toml`.
+    """
+
+    code = models.CharField("Mã nhóm", max_length=40, unique=True)
+    name = models.CharField("Tên nhóm", max_length=60)
+    strong = models.JSONField("Từ khoá mạnh", default=list)
+    weak = models.JSONField("Từ khoá yếu", default=list)
+    created_at = models.DateTimeField("Thêm lúc", auto_now_add=True)
+
+    class Meta:
+        ordering = ["pk"]
+        verbose_name = "nhóm riêng"
+        verbose_name_plural = "nhóm riêng"
+
+    def __str__(self) -> str:
+        return f"{self.code}: {self.name}"
+
+
+class CustomLabelState(models.Model):
+    """Dấu băm của bộ nhóm riêng lúc gắn nhãn gần nhất: khác dấu hiện tại thì việc nền gắn lại."""
+
+    signature = models.CharField("Dấu băm bộ nhóm riêng", max_length=64)
+    applied_at = models.DateTimeField("Gắn nhãn lúc")
+
+    class Meta:
+        verbose_name = "lần gắn nhãn nhóm riêng"
+        verbose_name_plural = "lần gắn nhãn nhóm riêng"
+
+    def __str__(self) -> str:
+        return self.signature[:12]

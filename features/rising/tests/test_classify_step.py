@@ -16,7 +16,7 @@ from features.rising import _common, services
 from features.rising.models import DailyRun, WatchQuery
 from features.rising.tests.conftest import UseFake, days_ago, history, item, snapshot
 from features.taxonomy import services as taxonomy
-from features.taxonomy.models import ClassifyRun, RepoClassification
+from features.taxonomy.models import ClassifyRun, RepoClassification, RepoLabel
 from tests.factories import make_github_repo
 from tests.fakes import LLM_CHAT_URL, FakeLlm
 
@@ -403,3 +403,23 @@ def test_daily_run_sends_ai_only_what_the_rules_could_not_place(
     sent_to_ai = {repo_id for call in fake_llm.calls for repo_id in call}
     assert by_rule.isdisjoint(sent_to_ai)
     assert by_rule | sent_to_ai >= {FAST, MID, OTHER}
+
+
+def test_daily_run_applies_custom_groups_to_new_repos_with_rules(use_fake: UseFake) -> None:
+    # F-016 gói C: bộ nhóm riêng không đổi nhưng repo mới vào kho vẫn được gắn nhóm riêng.
+    three_repos(use_fake)
+    group = taxonomy.add_custom_group("Đồ ăn", strong=["recipes"], weak=[])
+    taxonomy.apply_custom_labels()  # lúc lưu nhóm
+    newcomer = make_github_repo(
+        github_id=1000, full_name="someone/newcomer", topics=(), description="Recipes"
+    )
+    upsert_repositories([newcomer], seen_at=timezone.now())
+
+    run_daily_now()
+
+    labelled = set(
+        RepoLabel.objects.filter(code=group.code, custom=True).values_list(
+            "repository__github_id", flat=True
+        )
+    )
+    assert 1000 in labelled

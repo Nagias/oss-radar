@@ -22,7 +22,7 @@ test ở đâu, đang nợ gì.
 | F-012 | Trang Khám phá: 3 tab Trending / Đang lên / Toàn kho chung ô tìm (nhiều từ, cả chủ đề) và bộ lọc, chip gỡ từng ô; Góc nhìn đã lưu ở thanh bên; so sánh và sắp theo mốc 7 / 14 / 30 ngày | Chạy thật | `features/browse/` | Web `/` (`?tab=trending\|rising\|all`, `&window=14\|30`), `/views/`; thanh bên mục Góc nhìn; `/repos/`, `/rising/` cũ chuyển hướng 302 | `features/browse/tests/test_explore.py`, `test_windows.py`, `test_saved_views.py`, `test_canonical.py`, `test_context_processor.py` | — |
 | F-004 | Repo Trung Quốc: 10 truy vấn theo dõi tiếng Trung chạy cùng lượt hằng ngày (phần tìm); hai mức "Trung Quốc" / "Tiếng Trung" có lý do, nhãn trên dòng, ô lọc "Chỉ repo Trung Quốc" (gói 3) | Chạy thật | `features/rising/`, `features/scoring/`, `features/browse/` | Trang `/rising/watch/` (dòng 17–26); ô "Chỉ repo Trung Quốc" ở `/` (`&china=on`); nhãn trên mọi dòng Khám phá | `features/rising/tests/test_watch_seed_china.py`, `features/scoring/tests/test_china.py`, `features/browse/tests/test_china_filter.py` | — |
 | F-013 | Phân loại bằng luật từ khoá, không cần AI: repo chưa có nhãn được luật gắn nhãn (ghi rõ nguồn luật / AI, không ghi đè AI), chạy cho cả kho trong lượt hằng ngày | Chạy thật | `features/taxonomy/` | Bước "Phân loại repo" của lượt hằng ngày; lệnh `manage.py classify --rules`, `--compare-rules` | `features/taxonomy/tests/test_rules.py`, `test_keywords.py`, `test_rule_labelling.py`, `features/rising/tests/test_classify_step.py` | — |
-| F-016 | Hồ sơ quan tâm — gói A: bật / tắt nhóm phân loại; repo chỉ thuộc nhóm đã tắt bị ẩn (xét theo từng lớp) ở trang Khám phá và chi tiết lượt, có nút hiện lại; gói B: truy vấn theo dõi gắn với nhóm, nhóm tắt thì truy vấn của nó nghỉ, nút tăng mức quét kèm ước tính tối đa (gói C–D: nhóm riêng, hồ sơ mẫu) | Gói A, B: chạy thật | `features/interests/`, `features/rising/`, `features/browse/` | Web `/interests/` (thanh bên Mục quan tâm), `/interests/raise/`; ô "Hiện cả repo của nhóm đã tắt" ở `/` (`&show_disabled=on`); cột Nhóm và ô "Thuộc nhóm" ở `/rising/watch/` | `features/interests/tests/`, `features/browse/tests/test_disabled_groups.py`, `features/rising/tests/test_watch_groups.py`, `test_views.py` | — |
+| F-016 | Hồ sơ quan tâm — gói A: bật / tắt nhóm phân loại; repo chỉ thuộc nhóm đã tắt bị ẩn (xét theo từng lớp) ở trang Khám phá và chi tiết lượt, có nút hiện lại; gói B: truy vấn theo dõi gắn với nhóm, nhóm tắt thì truy vấn của nó nghỉ, nút tăng mức quét kèm ước tính tối đa; gói C: nhóm riêng ở lớp "Làm được gì" gắn bằng từ khoá (gói D: hồ sơ mẫu) | Gói A, B, C: chạy thật | `features/interests/`, `features/rising/`, `features/browse/` | Web `/interests/` (thanh bên Mục quan tâm), `/interests/raise/`; ô "Hiện cả repo của nhóm đã tắt" ở `/` (`&show_disabled=on`); cột Nhóm và ô "Thuộc nhóm" ở `/rising/watch/` | `features/interests/tests/`, `features/browse/tests/test_disabled_groups.py`, `features/rising/tests/test_watch_groups.py`, `test_views.py`, `features/taxonomy/tests/test_custom_groups.py`, `features/browse/tests/test_custom_groups_filter.py` | — |
 
 ## Mô-đun lõi và cửa ra ngoài
 
@@ -36,7 +36,7 @@ test ở đâu, đang nợ gì.
 
 ## Chi tiết từng tính năng
 
-### F-016 — Hồ sơ quan tâm (gói A: bật / tắt nhóm; gói B: truy vấn theo nhóm)
+### F-016 — Hồ sơ quan tâm (gói A: bật / tắt nhóm; gói B: truy vấn theo nhóm; gói C: nhóm riêng)
 - **Phục vụ vế nào của mục tiêu:** tìm đúng — chỉ thấy mảng mình cần (thiết kế
   `docs/designs/2026-11-29-f016-ho-so-quan-tam.md`, chủ dự án duyệt 2026-11-29).
 - **Người dùng làm gì → thấy gì:** mở **Mục quan tâm** (`/interests/`, thanh bên): mỗi nhóm "Dành cho ai" / "Làm được
@@ -63,6 +63,14 @@ test ở đâu, đang nợ gì.
   "Tăng mức quét" (`raise_group_budget`) nâng mỗi truy vấn của nhóm lên bậc kế tiếp của `discovery.BUDGET_CHOICES`;
   `group_watch_summary` cho số truy vấn và số lượt gọi tối đa thêm; `daily_max_estimate` = tổng mức quét của truy vấn
   sẽ chạy + ngân sách xác minh, trending, hồ sơ chủ repo, nhân nhịp giãn của GitHub (ghi rõ là tối đa).
+- **Gói C (2026-11-30, thiết kế mục 2.6, QĐ-26):** nhóm riêng ở lớp "Làm được gì" thuộc `features/taxonomy/`
+  (bảng `CustomGroup`, `CustomLabelState`; `RepoLabel.custom`, `note`; migration `taxonomy/0004`; module `custom.py`).
+  Trang Mục quan tâm có phần "Thêm nhóm riêng": tên, từ khoá mạnh / yếu, nút **Xem trước** (đúng hàm gắn thật, đếm và
+  10 ví dụ) và **Lưu nhóm**; nhóm riêng có nút Xoá (hỏi lại) và tắt được như nhóm gốc. Mã `u_<số>` tự sinh. Nhãn gắn
+  cộng thêm cho mọi repo (cả repo có nhãn AI); AI và luật gốc gắn lại chỉ xoá nhãn `custom=False`. Gắn nhãn chạy ở việc
+  định kỳ khi dấu băm bộ nhóm riêng đổi (`apply_custom_labels`) và trong lượt hằng ngày (`force=True`). Trang Khám phá,
+  chi tiết lượt, Theo dõi đọc bộ nhóm qua `taxonomy.all_groups()` (gốc + nhóm riêng); `load_taxonomy()` vẫn chỉ đọc
+  file và là thứ gửi AI.
 - **Kiểm chứng tay:** mở `/interests/`, tắt "Lập trình viên", mở `/?tab=all`; mở `/rising/watch/` xem cột Nhóm và dòng
   "Tối đa mỗi ngày".
 - **Nợ liên quan:** không có.
