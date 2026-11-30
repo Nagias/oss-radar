@@ -10,10 +10,13 @@ from django.utils import timezone
 
 from features.discovery import services as discovery
 from features.discovery.models import ScanRun
+from features.interests import services as interests
+from features.rising import watch_groups
 from features.rising._common import _SCAN_FINISHED, DAILY_RUN_AFTER, _needs_new_scan
 from features.rising.daily_run import _is_live
 from features.rising.models import DailyRun, DailyRunScan, WatchQuery
 from features.rising.report import _reported_runs
+from features.taxonomy.services import load_taxonomy
 from integrations.github.pacing import (
     MIN_INTERVAL_ANONYMOUS,
     MIN_INTERVAL_WITH_TOKEN,
@@ -55,6 +58,8 @@ class WatchRow:
     watch: WatchQuery
     last_scan: ScanRun | None
     last_day: date | None
+    group_names: tuple[str, ...] = ()  # nhóm phân loại của truy vấn (F-016 gói B)
+    resting: str | None = None  # lý do đang nghỉ vì mọi nhóm đều tắt; None = chạy
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,17 +106,29 @@ def watch_overview() -> list[WatchRow]:
         .order_by("-daily_run__day", "-position")
         .values("pk")[:1]
     )
-    watches = list(WatchQuery.objects.annotate(newest_link_id=Subquery(newest_link)))
+    watches = list(
+        WatchQuery.objects.annotate(newest_link_id=Subquery(newest_link)).prefetch_related("groups")
+    )
+    profile = interests.profile()
+    taxonomy = load_taxonomy()
     links = DailyRunScan.objects.select_related("scan_run", "daily_run").in_bulk(
         [watch.newest_link_id for watch in watches if watch.newest_link_id is not None]
     )
     rows: list[WatchRow] = []
     for watch in watches:
-        if watch.newest_link_id is None:
-            rows.append(WatchRow(watch, None, None))
-        else:
-            link = links[watch.newest_link_id]
-            rows.append(WatchRow(watch, link.scan_run, link.daily_run.day))
+        pairs = watch_groups.group_pairs(watch)
+        names = tuple(taxonomy.name_of(code) or code for _axis, code in pairs)
+        resting = watch_groups.resting_note(pairs, profile)
+        link = links.get(watch.newest_link_id) if watch.newest_link_id is not None else None
+        rows.append(
+            WatchRow(
+                watch,
+                link.scan_run if link is not None else None,
+                link.daily_run.day if link is not None else None,
+                group_names=names,
+                resting=resting,
+            )
+        )
     return rows
 
 

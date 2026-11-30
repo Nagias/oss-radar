@@ -218,10 +218,17 @@ thật 10 truy vấn tiếng Trung trên CSDL thật: kho 40.138 → 46.335 repo
   - [x] PR Nagias/oss-radar#20, CI xanh, gộp; CSDL thật đã sao lưu, `migrate`, `rescore`: 1.002 / 8.478
 - [x] PR 4 `docs/f016-ho-so-quan-tam` — thiết kế `docs/designs/2026-11-29-f016-ho-so-quan-tam.md`; trợ lý độc lập rà
       (10 điểm, đã xử lý); chủ dự án duyệt 2026-11-29 kể cả 5 đề xuất ở mục 3
-- [ ] F-016 gói A `feat/f016-goi-a-bat-tat-nhom` — kế hoạch `docs/plans/2026-11-29-f016-goi-a.md`
+- [x] F-016 gói A `feat/f016-goi-a-bat-tat-nhom` — kế hoạch `docs/plans/2026-11-29-f016-goi-a.md`
   - [x] Test đỏ trước; `features/interests/` (`DisabledGroup`, `profile`, `set_enabled`, `group_rows`,
         trang `/interests/`), ẩn theo từng lớp ở trang Khám phá và chi tiết lượt, ô `show_disabled`, QĐ-25
   - [x] Kiểm chứng: `poe check` (1.136 test); CSDL thật (chỉ đọc): 26.265 repo chỉ mang nhãn "Lập trình viên"
         (thiết kế đo 25.940 trước khi gói 1b gắn lại nhãn); trình duyệt trên bản sao không có việc định kỳ: bấm Tắt →
         Toàn kho 46.234 → 20.024 repo, "Đã ẩn 26.210", Trending ẩn 99, chi tiết lượt ẩn 111, hiện lại về đủ 46.234
+  - [x] PR Nagias/oss-radar#22, CI xanh, gộp; CSDL thật đã sao lưu, `migrate` (chưa nhóm nào tắt)
+- [ ] F-016 gói B `feat/f016-goi-b-truy-van-theo-nhom` — kế hoạch `docs/plans/2026-11-30-f016-goi-b.md`
+  - [x] Test đỏ trước; `WatchQueryGroup` (+ gắn sẵn 26 truy vấn), lượt hằng ngày bỏ truy vấn của nhóm tắt,
+        ô "Thuộc nhóm", nút "Tăng mức quét", ước tính tối đa mỗi ngày
+  - [x] Kiểm chứng: `poe check` (1.153 test); bản sao CSDL thật (không có việc định kỳ): 26 / 26 truy vấn chạy, tối
+        đa 6.000 lượt; tắt Marketer + Mạng xã hội → 5 truy vấn marketing nghỉ, tối đa 5.000; bấm "Tăng mức quét" ở
+        AI Agent: 4 truy vấn 300 → 1.000, 5 truy vấn 50 → 300, tối đa 9.050 (khớp "thêm 4.050" trang báo trước)
   - [ ] PR, CI xanh, gộp; `migrate` CSDL thật

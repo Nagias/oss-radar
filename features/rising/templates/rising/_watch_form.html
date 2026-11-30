@@ -6,7 +6,14 @@
   {% endif %}
   <div class="field-grid compact">
     {% for field in form %}
-      {% if field.name == "enabled" %}
+      {% if field.name == "groups" %}
+        <fieldset class="group-filter field-wide">
+          <legend>{{ field.label }}</legend>
+          {% for choice in field %}<label class="chip-check">{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}
+          {% if field.help_text %}<p class="hint">{{ field.help_text }}</p>{% endif %}
+          {% if field.errors %}<p class="error" role="alert">{{ field.errors|join:" " }}</p>{% endif %}
+        </fieldset>
+      {% elif field.name == "enabled" %}
         <div class="field field-check">
           {{ field }}
           <label for="{{ field.id_for_label }}">{{ field.label }}</label>

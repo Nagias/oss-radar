@@ -32,6 +32,36 @@ class WatchQueryForm(_WatchQueryFormBase):
         initial=DEFAULT_WATCH_BUDGET,
         help_text="Số lượt gọi GitHub tối đa cho truy vấn này mỗi ngày.",
     )
+    groups = forms.MultipleChoiceField(
+        label="Thuộc nhóm",
+        required=False,
+        choices=(),
+        widget=forms.CheckboxSelectMultiple,
+        help_text=(
+            "Tắt mọi nhóm của truy vấn ở trang Mục quan tâm thì truy vấn tạm nghỉ. "
+            "Không chọn nhóm nào = luôn chạy."
+        ),
+    )
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        taxonomy = load_taxonomy()
+        self.fields["groups"].choices = [  # type: ignore[attr-defined]
+            (f"{axis}:{category.code}", f"{axis_label} · {category.name}")
+            for axis, axis_label in (("audience", "Dành cho ai"), ("aspects", "Làm được gì"))
+            for category in taxonomy.of(axis)  # type: ignore[arg-type]
+        ]
+        if self.instance.pk is not None and not self.is_bound:
+            self.initial["groups"] = [
+                f"{group.axis}:{group.code}" for group in self.instance.groups.all()
+            ]
+
+    def group_pairs(self) -> list[tuple[str, str]]:
+        """Nhóm đã chọn dạng (lớp, mã) — gọi sau `is_valid()`."""
+        return [
+            (value.split(":", 1)[0], value.split(":", 1)[1])
+            for value in self.cleaned_data.get("groups") or []
+        ]
 
     class Meta:
         model = WatchQuery

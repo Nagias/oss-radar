@@ -15,6 +15,13 @@
 
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
-{% include "interests/_axis.html" with title="Dành cho ai" rows=audience %}
-{% include "interests/_axis.html" with title="Làm được gì" rows=aspects %}
+<p class="muted small">
+  Tắt mọi nhóm của một truy vấn theo dõi thì truy vấn đó tạm nghỉ ở lượt quét hằng ngày (không đổi công tắc Bật / Tắt của
+  truy vấn ở trang <a href="{% url 'rising:watch' %}">Theo dõi</a>). "Tăng mức quét" nâng mỗi truy vấn của nhóm lên một bậc
+  (1 → 50 → 300 → 1.000 lượt gọi); mức quét chỉ là trần, truy vấn ít kết quả thì không tốn thêm.
+  Hiện tại tối đa mỗi ngày: <strong>{{ max_estimate.calls|intcomma }} lượt gọi</strong>, khoảng <strong>{{ max_estimate.minutes }} phút</strong>.
+</p>
+
+{% include "interests/_axis.html" with title="Dành cho ai" items=audience %}
+{% include "interests/_axis.html" with title="Làm được gì" items=aspects %}
 {% endblock %}

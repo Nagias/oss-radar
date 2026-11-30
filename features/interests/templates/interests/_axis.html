@@ -1,13 +1,16 @@
-{% load humanize %}{% comment %}Một lớp của trang Mục quan tâm. Biến: title, rows (GroupRow).{% endcomment %}
+{% load humanize %}{% comment %}Một lớp của trang Mục quan tâm. Biến: title, items (GroupRow, GroupWatch hoặc None).{% endcomment %}
 <section class="card">
   <h2>{{ title }}</h2>
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>Nhóm</th><th class="num">Repo có nhãn</th><th class="num">Tắt thì ẩn</th><th>Trạng thái</th><th></th></tr>
+        <tr>
+          <th>Nhóm</th><th class="num">Repo có nhãn</th><th class="num">Tắt thì ẩn</th><th>Trạng thái</th><th></th>
+          <th class="num">Truy vấn theo dõi</th><th></th>
+        </tr>
       </thead>
       <tbody>
-        {% for row in rows %}
+        {% for row, watch in items %}
           <tr>
             <td>{{ row.category.name }}</td>
             <td class="num">{{ row.repo_count|intcomma }}</td>
@@ -23,6 +26,18 @@
                   <button type="submit" class="secondary btn-sm">{% if row.enabled %}Tắt{% else %}Bật lại{% endif %}</button>
                 </form>
               {% else %}<span class="muted small">luôn bật</span>{% endif %}
+            </td>
+            <td class="num" data-watch="{{ row.category.code }}">{% if watch %}{{ watch.queries }}{% else %}0{% endif %}</td>
+            <td>
+              {% if watch and watch.extra_calls %}
+                <form method="post" action="{% url 'interests:raise' %}" class="inline-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="axis" value="{{ row.axis }}">
+                  <input type="hidden" name="code" value="{{ row.category.code }}">
+                  <button type="submit" class="secondary btn-sm">Tăng mức quét</button>
+                  <span class="muted small">tối đa thêm {{ watch.extra_calls|intcomma }} lượt gọi / ngày (khoảng {{ watch.extra_minutes }} phút)</span>
+                </form>
+              {% elif watch %}<span class="muted small">đã ở mức cao nhất</span>{% endif %}
             </td>
           </tr>
         {% endfor %}

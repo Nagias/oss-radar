@@ -249,3 +249,30 @@ from features.rising.report import (
 from features.rising.report import (
     reported_run as reported_run,
 )
+from features.rising.watch_groups import (
+    GroupWatch as GroupWatch,
+)
+from features.rising.watch_groups import (
+    MaxEstimate as MaxEstimate,
+)
+from features.rising.watch_groups import (
+    daily_max_estimate as daily_max_estimate,
+)
+from features.rising.watch_groups import (
+    group_pairs as group_pairs,
+)
+from features.rising.watch_groups import (
+    group_watch_summary as group_watch_summary,
+)
+from features.rising.watch_groups import (
+    next_budget as next_budget,
+)
+from features.rising.watch_groups import (
+    raise_group_budget as raise_group_budget,
+)
+from features.rising.watch_groups import (
+    running_watch_ids as running_watch_ids,
+)
+from features.rising.watch_groups import (
+    set_watch_groups as set_watch_groups,
+)

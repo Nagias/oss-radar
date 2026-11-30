@@ -24,6 +24,35 @@ class WatchQuery(models.Model):
         return f"{self.label}: {self.query}"
 
 
+class WatchQueryGroup(models.Model):
+    """Truy vấn theo dõi thuộc nhóm phân loại nào (F-016 gói B; nhiều - nhiều, cả hai lớp).
+
+    Truy vấn không gắn nhóm nào thì luôn chạy; gắn nhóm thì nghỉ khi mọi nhóm của nó đều đang tắt ở
+    trang Mục quan tâm. Không ghi vào `WatchQuery.enabled` (công tắc của người dùng).
+    """
+
+    class Axis(models.TextChoices):
+        AUDIENCE = "audience", "Dành cho ai"
+        ASPECTS = "aspects", "Làm được gì"
+
+    watch_query = models.ForeignKey(WatchQuery, on_delete=models.CASCADE, related_name="groups")
+    axis = models.CharField("Lớp", max_length=10, choices=Axis.choices)
+    code = models.CharField("Mã nhóm", max_length=40)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["watch_query", "axis", "code"], name="rising_unique_watch_group"
+            )
+        ]
+        ordering = ["axis", "code"]
+        verbose_name = "nhóm của truy vấn theo dõi"
+        verbose_name_plural = "nhóm của truy vấn theo dõi"
+
+    def __str__(self) -> str:
+        return f"{self.watch_query_id}: {self.axis}={self.code}"
+
+
 class DailyRun(models.Model):
     """Lượt hằng ngày: mỗi ngày (giờ Việt Nam) tối đa một lượt, 6 bước, lưu tiến độ để làm tiếp."""
 

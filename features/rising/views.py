@@ -56,7 +56,7 @@ def watch(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         form = WatchQueryForm(request.POST)
         if form.is_valid():
-            form.save()
+            services.set_watch_groups(form.save(), form.group_pairs())
             return redirect("rising:watch")
     else:
         form = WatchQueryForm(initial={"position": services.next_watch_position()})
@@ -71,7 +71,7 @@ def watch_edit(request: HttpRequest, watch_id: int) -> HttpResponse:
     if request.method == "POST":
         form = WatchQueryForm(request.POST, instance=watch_query)
         if form.is_valid():
-            form.save()
+            services.set_watch_groups(form.save(), form.group_pairs())
             return redirect("rising:watch")
     else:
         form = WatchQueryForm(instance=watch_query)
@@ -180,6 +180,7 @@ def _watch_context(
         "latest_report": services.latest_report_run(),
         "rows": services.watch_overview(),
         "estimate": services.daily_estimate(),
+        "max_estimate": services.daily_max_estimate(),
         "verify_budget_anonymous": services.VERIFY_BUDGET_ANONYMOUS,
         "runs": services.recent_daily_runs(),
         "form": form,
