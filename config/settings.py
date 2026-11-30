@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "features.scoring",
     "features.taxonomy",
     "features.browse",
+    "features.interests",
 ]
 
 MIDDLEWARE = [

@@ -80,11 +80,11 @@
     </div>
     <fieldset class="group-filter">
       <legend>Dành cho ai</legend>
-      {% for category in taxonomy.audience %}<label class="chip-check"><input type="checkbox" name="audience" value="{{ category.code }}"{% if category.code in selected_audience %} checked{% endif %}> {{ category.name }}</label>{% endfor %}
+      {% for category, off in audience_groups %}<label class="chip-check"><input type="checkbox" name="audience" value="{{ category.code }}"{% if category.code in selected_audience %} checked{% endif %}> {{ category.name }}{% if off %} <span class="muted small">(đang tắt)</span>{% endif %}</label>{% endfor %}
     </fieldset>
     <fieldset class="group-filter">
       <legend>Làm được gì</legend>
-      {% for category in taxonomy.aspects %}<label class="chip-check"><input type="checkbox" name="aspects" value="{{ category.code }}"{% if category.code in selected_aspects %} checked{% endif %}> {{ category.name }}</label>{% endfor %}
+      {% for category, off in aspect_groups %}<label class="chip-check"><input type="checkbox" name="aspects" value="{{ category.code }}"{% if category.code in selected_aspects %} checked{% endif %}> {{ category.name }}{% if off %} <span class="muted small">(đang tắt)</span>{% endif %}</label>{% endfor %}
     </fieldset>
     <div class="inline-form">
       <button type="submit">Lọc</button>
@@ -144,8 +144,12 @@
       </table>
     </div>
     {% include "rising/_pager.html" with pager=rising_pager anchor="rising" %}
-  {% elif not report.hidden %}
+  {% elif not report.hidden and not report.disabled_hidden_count %}
     <p class="muted">Không có repo nào đạt ngưỡng (dưới {{ max_stars|intcomma }} star, tăng từ {{ min_gain|intcomma }} star trong 7 ngày) ở báo cáo này.</p>
+  {% endif %}
+
+  {% if report.disabled_hidden_count %}
+    <p class="muted small">Đã ẩn {{ report.disabled_hidden_count|intcomma }} repo chỉ thuộc nhóm bạn đã tắt — bật lại nhóm ở <a href="{% url 'interests:page' %}">Mục quan tâm</a>.</p>
   {% endif %}
 
   {% if report.hidden %}

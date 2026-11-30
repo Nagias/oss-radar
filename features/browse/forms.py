@@ -46,6 +46,7 @@ class BrowseForm(forms.Form):
     unclassified = forms.BooleanField(label="Chỉ repo chưa phân loại", required=False)
     show_suspicious = forms.BooleanField(label="Hiện cả repo nghi star giả", required=False)
     china = forms.BooleanField(label="Chỉ repo Trung Quốc", required=False)
+    show_disabled = forms.BooleanField(label="Hiện cả repo của nhóm đã tắt", required=False)
     scan = forms.IntegerField(
         label="Lần quét", required=False, min_value=1, max_value=10**9, widget=forms.HiddenInput
     )
@@ -95,6 +96,7 @@ class BrowseForm(forms.Form):
             page=data.get("page") or 1,
             view=data.get("view"),
             window=data.get("window") or DEFAULT_WINDOW,
+            show_disabled=bool(data.get("show_disabled")),
         )
 
 

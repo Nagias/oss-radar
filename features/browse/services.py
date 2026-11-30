@@ -31,6 +31,7 @@ from features.browse.forms import BrowseForm
 from features.browse.models import SavedView
 from features.catalog.models import Repository
 from features.discovery import services as discovery
+from features.interests import services as interests
 from features.rising import services as rising
 from features.scoring import services as scoring
 from features.taxonomy import services as taxonomy
@@ -96,6 +97,7 @@ class ExplorePage:
     run: rising.DailyRun | None
     window_start: date | None = None
     hidden_count: int = 0  # repo "Nghi cao" bị ẩn (tab Trending / Đang lên)
+    disabled_hidden_count: int = 0  # repo chỉ thuộc nhóm đã tắt bị ẩn (F-016, mọi tab)
     unverified_count: int = 0  # ứng viên cùng nhóm chưa xác minh được ở báo cáo đó
     counts: dict[str, int] = field(default_factory=dict)
     languages: list[str] = field(default_factory=list)
@@ -135,6 +137,12 @@ def explore(filters: BrowseFilters) -> ExplorePage:
     if filters.tab == TAB_ALL:
         whole = browse(filters)
         latest = rising.latest_report_run()
+        # Một câu đếm thêm: bao nhiêu repo bị ẩn vì chỉ thuộc nhóm đã tắt (để có nút hiện lại).
+        disabled_hidden = (
+            0
+            if filters.show_disabled
+            else _annotated_filtered(replace(filters, show_disabled=True)).count() - whole.total
+        )
         return ExplorePage(
             tab=TAB_ALL,
             sort=filters.effective_sort,
@@ -147,13 +155,15 @@ def explore(filters: BrowseFilters) -> ExplorePage:
             run=latest,
             counts=whole.counts,
             languages=whole.languages,
+            disabled_hidden_count=disabled_hidden,
         )
     kind = rising.KIND_TRENDING if filters.tab == TAB_TRENDING else rising.KIND_RISING
     latest_rows = rising.latest_report_rows(
         kind, _filtered(filters, Repository.objects.all()), window=filters.window
     )
-    rows = _visible(latest_rows.rows, filters)
-    hidden = len(latest_rows.rows) - len(rows)
+    honest = _without_suspicious(latest_rows.rows, filters)
+    hidden = len(latest_rows.rows) - len(honest)
+    rows = _without_disabled(honest, filters)
     counts = _report_counts(filters, kind, rows)
     rows = _sorted_rows(rows, filters.effective_sort)
     pages = max(1, math.ceil(len(rows) / REPORT_PAGE_SIZE))
@@ -170,6 +180,7 @@ def explore(filters: BrowseFilters) -> ExplorePage:
         run=latest_rows.run,
         window_start=latest_rows.window_start,
         hidden_count=hidden,
+        disabled_hidden_count=len(honest) - len(rows),
         unverified_count=latest_rows.unverified_count,
         counts=counts,
         languages=_languages(),
@@ -249,6 +260,8 @@ def active_chips(filters: BrowseFilters) -> list[Chip]:
         add("Chưa phân loại", "unclassified")
     if filters.show_suspicious:
         add("Hiện cả repo nghi star giả", "show_suspicious")
+    if filters.show_disabled:
+        add("Hiện cả repo của nhóm đã tắt", "show_disabled")
     if filters.china:
         add("Chỉ repo Trung Quốc", "china")
     if filters.window != f.DEFAULT_WINDOW:
@@ -277,6 +290,7 @@ def has_more_filters(filters: BrowseFilters) -> bool:
             filters.unclassified,
             filters.show_suspicious,
             filters.china,
+            filters.show_disabled,
         )
     )
 
@@ -292,6 +306,10 @@ def page_url(filters: BrowseFilters, page: int) -> str:
 
 def show_suspicious_url(filters: BrowseFilters) -> str:
     return _link(replace(filters, show_suspicious=True, page=1))
+
+
+def show_disabled_url(filters: BrowseFilters) -> str:
+    return _link(replace(filters, show_disabled=True, page=1))
 
 
 def _link(filters: BrowseFilters) -> str:
@@ -355,10 +373,41 @@ def _filtered(filters: BrowseFilters, repos: QuerySet[Repository]) -> QuerySet[R
 
 
 def _visible(rows: list[rising.RisingRow], filters: BrowseFilters) -> list[rising.RisingRow]:
-    """Tab Trending / Đang lên: bỏ dòng "Nghi cao" (điểm tính trực tiếp) trừ khi được yêu cầu."""
+    """Tab Trending / Đang lên: bỏ dòng "Nghi cao" và dòng chỉ thuộc nhóm đã tắt.
+
+    Mỗi phần bỏ qua khi người xem yêu cầu hiện; hai phần tách riêng để đếm riêng số dòng bị ẩn.
+    """
+    return _without_disabled(_without_suspicious(rows, filters), filters)
+
+
+def _without_suspicious(
+    rows: list[rising.RisingRow], filters: BrowseFilters
+) -> list[rising.RisingRow]:
+    """Bỏ dòng "Nghi cao" (điểm tính trực tiếp, như báo cáo rising) trừ khi được yêu cầu."""
     if filters.show_suspicious:
         return rows
     return [row for row in rows if not row.scores.suspicion.is_hidden]
+
+
+def _without_disabled(
+    rows: list[rising.RisingRow], filters: BrowseFilters
+) -> list[rising.RisingRow]:
+    """Bỏ dòng chỉ thuộc nhóm đã tắt (F-016) trừ khi được yêu cầu — một câu truy vấn."""
+    if filters.show_disabled or not rows:
+        return rows
+    ids = [row.repository.pk for row in rows]
+    kept = set(
+        _hide_disabled(Repository.objects.filter(pk__in=ids), filters).values_list("pk", flat=True)
+    )
+    return [row for row in rows if row.repository.pk in kept]
+
+
+def _hide_disabled(repos: QuerySet[Repository], filters: BrowseFilters) -> QuerySet[Repository]:
+    """Bỏ repo chỉ thuộc nhóm đã tắt, xét theo từng lớp; nhóm đang được chọn rõ thì không gây ẩn."""
+    keep = {"audience": filters.audience, "aspects": filters.aspects}
+    for subquery in interests.hidden_repository_ids(keep=keep):
+        repos = repos.exclude(pk__in=subquery)
+    return repos
 
 
 def _group_counts(
@@ -411,6 +460,8 @@ def _annotated_filtered(filters: BrowseFilters) -> QuerySet[Repository]:
     repos = _filtered(filters, repos)
     if not filters.show_suspicious:
         repos = scoring.hide_high_suspicion(repos)
+    if not filters.show_disabled:
+        repos = _hide_disabled(repos, filters)
     return repos
 
 

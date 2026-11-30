@@ -20,6 +20,7 @@
         <a class="nav-item" href="{% url 'browse:explore' %}"{% if ns == 'browse' %} aria-current="page"{% endif %}>Khám phá</a>
         <a class="nav-item" href="{% url 'discovery:home' %}"{% if ns == 'discovery' %} aria-current="page"{% endif %}>Quét</a>
         <a class="nav-item" href="{% url 'rising:watch' %}"{% if ns == 'rising' %} aria-current="page"{% endif %}>Theo dõi</a>
+        <a class="nav-item" href="{% url 'interests:page' %}"{% if ns == 'interests' %} aria-current="page"{% endif %}>Mục quan tâm</a>
       </nav>
       {% endwith %}
       <section class="sidebar-section">

@@ -66,6 +66,8 @@ class BrowseFilters:
     page: int = 1
     view: int | None = None
     window: int = DEFAULT_WINDOW
+    # F-016: hiện cả repo chỉ thuộc nhóm đã tắt ở trang Mục quan tâm (mặc định ẩn).
+    show_disabled: bool = False
 
     @property
     def effective_sort(self) -> str:
@@ -117,6 +119,8 @@ def params(filters: BrowseFilters, *, saved_only: bool = False) -> list[tuple[st
     # Sau mọi ô có từ trước và chỉ khi khác mặc định: góc nhìn đã lưu giữ nguyên chuỗi.
     if filters.window != DEFAULT_WINDOW:
         pairs.append(("window", str(filters.window)))
+    if filters.show_disabled:  # sau `window`, chỉ khi bật: góc nhìn đã lưu giữ nguyên chuỗi
+        pairs.append(("show_disabled", "on"))
     if not saved_only:
         if filters.scan is not None:
             pairs.append(("scan", str(filters.scan)))

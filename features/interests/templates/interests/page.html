@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Mục quan tâm{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1>Mục quan tâm</h1>
+  <p>
+    Tắt những nhóm bạn không cần. Repo chỉ thuộc nhóm đã tắt sẽ bị ẩn ở trang Khám phá và trang chi tiết lượt, có nút
+    hiện lại. Tắt nhóm không xoá dữ liệu: bật lại là thấy ngay. Mỗi lớp xét riêng — ví dụ repo vừa "Lập trình viên" vừa
+    "Marketer" vẫn hiện khi chỉ tắt "Lập trình viên". Nhóm "Khác" luôn bật.
+  </p>
+</header>
+
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+{% include "interests/_axis.html" with title="Dành cho ai" rows=audience %}
+{% include "interests/_axis.html" with title="Làm được gì" rows=aspects %}
+{% endblock %}

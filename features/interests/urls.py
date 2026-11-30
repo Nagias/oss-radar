@@ -1,0 +1,9 @@
+from django.urls import path
+
+from features.interests import views
+
+app_name = "interests"
+
+urlpatterns = [
+    path("", views.interests_page, name="page"),
+]

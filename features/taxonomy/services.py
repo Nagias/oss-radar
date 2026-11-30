@@ -11,9 +11,10 @@ from collections import deque
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from typing import Any
 
 from django.db import transaction
-from django.db.models import Count, F, Q, QuerySet, Sum
+from django.db.models import Count, F, Min, Q, QuerySet, Sum
 from django.utils import timezone
 
 from features.catalog.models import Repository
@@ -355,6 +356,37 @@ def repository_ids_with_labels(axis: str, codes: Sequence[str]) -> QuerySet[Repo
 def classified_repository_ids() -> QuerySet[RepoClassification, int]:
     """Truy vấn con: id repo đã có nhãn (để lọc "Chưa phân loại")."""
     return RepoClassification.objects.values_list("repository_id", flat=True)
+
+
+def repository_ids_only_labelled(
+    axis: str, codes: Iterable[str] | QuerySet[Any, str]
+) -> QuerySet[RepoLabel, int]:
+    """Truy vấn con: id repo có nhãn ở lớp `axis` và MỌI nhãn ở lớp đó đều thuộc `codes`.
+
+    Repo không có nhãn nào ở lớp đó không có mặt. `codes` có thể là truy vấn con (chạy trong CSDL).
+    Dùng cho F-016: repo chỉ thuộc nhóm đã tắt.
+    """
+    wanted = codes if isinstance(codes, QuerySet) else list(codes)
+    outside = RepoLabel.objects.filter(axis=axis).exclude(code__in=wanted)
+    return (
+        RepoLabel.objects.filter(axis=axis, code__in=wanted)
+        .exclude(repository_id__in=outside.values("repository_id"))
+        .values_list("repository_id", flat=True)
+    )
+
+
+def single_label_counts() -> dict[tuple[str, str], int]:
+    """Số repo chỉ có ĐÚNG MỘT nhãn ở một lớp, theo (lớp, mã nhóm) — một câu truy vấn gộp."""
+    rows = (
+        RepoLabel.objects.values("repository_id", "axis")
+        .annotate(n=Count("pk"), code=Min("code"))
+        .filter(n=1)
+        .values_list("axis", "code")
+    )
+    counts: dict[tuple[str, str], int] = {}
+    for axis, code in rows:
+        counts[(axis, code)] = counts.get((axis, code), 0) + 1
+    return counts
 
 
 def label_counts(repositories: QuerySet[Repository] | None = None) -> dict[str, int]:
