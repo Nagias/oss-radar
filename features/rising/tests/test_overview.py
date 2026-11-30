@@ -203,7 +203,8 @@ def test_watch_overview_pairs_each_query_with_its_latest_scan(
     )
     link_scan(old_run, watch_list[1], status=ScanRun.Status.SUCCEEDED, position=2, fetched_count=7)
 
-    with django_assert_max_num_queries(2):  # không tốn một truy vấn cho mỗi truy vấn theo dõi
+    # 4 câu cố định: truy vấn + lần quét, nhóm của truy vấn, nhóm đang tắt (F-016 gói B).
+    with django_assert_max_num_queries(4):  # không tốn một truy vấn cho mỗi truy vấn theo dõi
         rows = services.watch_overview()
 
     assert [row.watch for row in rows] == watch_list

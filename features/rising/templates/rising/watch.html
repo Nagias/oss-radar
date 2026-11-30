@@ -60,6 +60,11 @@
         mỗi ngày ({{ estimate.seconds_per_call }} giây mỗi lượt, {% if estimate.has_token %}có token{% else %}không token{% endif %}).
       </p>
     {% endif %}
+    <p>
+      Tối đa mỗi ngày với các truy vấn và nhóm đang bật: <strong>{{ max_estimate.calls|intcomma }} lượt gọi</strong>,
+      khoảng <strong>{{ max_estimate.minutes }} phút</strong> (mức quét của từng truy vấn chỉ là trần, thường dùng ít hơn;
+      cộng ngân sách cố định cho xác minh, trending và hồ sơ chủ repo).
+    </p>
     {% if not estimate.has_token %}
       <p class="notice">
         Chưa có GITHUB_TOKEN trong .env: giãn nhịp chậm gấp khoảng 3 lần và mỗi ngày chỉ xác minh được
@@ -76,7 +81,7 @@
       <table>
         <thead>
           <tr>
-            <th class="num">#</th><th>Mảng</th><th>Truy vấn</th><th>Star</th><th class="num">Mức quét</th>
+            <th class="num">#</th><th>Mảng</th><th>Nhóm</th><th>Truy vấn</th><th>Star</th><th class="num">Mức quét</th>
             <th>Trạng thái</th><th>Lần quét gần nhất</th><th></th>
           </tr>
         </thead>
@@ -85,10 +90,11 @@
             <tr>
               <td class="num">{{ row.watch.position }}</td>
               <td>{{ row.watch.label }}</td>
+              <td class="small">{{ row.group_names|join:", "|default:"—" }}</td>
               <td><code>{{ row.watch.query }}</code></td>
               <td class="nowrap">≥ {{ row.watch.min_stars|intcomma }}{% if row.watch.max_stars is not None %}, ≤ {{ row.watch.max_stars|intcomma }}{% endif %}</td>
               <td class="num">{{ row.watch.budget|intcomma }} lượt</td>
-              <td>{% if row.watch.enabled %}<span class="badge badge-new">Bật</span>{% else %}<span class="badge badge-known">Tắt</span>{% endif %}</td>
+              <td>{% if not row.watch.enabled %}<span class="badge badge-known">Tắt</span>{% elif row.resting %}<span class="badge badge-flag" title="Bật lại nhóm ở trang Mục quan tâm">{{ row.resting }}</span>{% else %}<span class="badge badge-new">Bật</span>{% endif %}</td>
               <td class="small">
                 {% if row.last_scan %}
                   <a href="{% url 'discovery:scan_detail' row.last_scan.pk %}">#{{ row.last_scan.pk }}</a>

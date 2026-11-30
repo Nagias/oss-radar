@@ -22,7 +22,7 @@ test ở đâu, đang nợ gì.
 | F-012 | Trang Khám phá: 3 tab Trending / Đang lên / Toàn kho chung ô tìm (nhiều từ, cả chủ đề) và bộ lọc, chip gỡ từng ô; Góc nhìn đã lưu ở thanh bên; so sánh và sắp theo mốc 7 / 14 / 30 ngày | Chạy thật | `features/browse/` | Web `/` (`?tab=trending\|rising\|all`, `&window=14\|30`), `/views/`; thanh bên mục Góc nhìn; `/repos/`, `/rising/` cũ chuyển hướng 302 | `features/browse/tests/test_explore.py`, `test_windows.py`, `test_saved_views.py`, `test_canonical.py`, `test_context_processor.py` | — |
 | F-004 | Repo Trung Quốc: 10 truy vấn theo dõi tiếng Trung chạy cùng lượt hằng ngày (phần tìm); hai mức "Trung Quốc" / "Tiếng Trung" có lý do, nhãn trên dòng, ô lọc "Chỉ repo Trung Quốc" (gói 3) | Chạy thật | `features/rising/`, `features/scoring/`, `features/browse/` | Trang `/rising/watch/` (dòng 17–26); ô "Chỉ repo Trung Quốc" ở `/` (`&china=on`); nhãn trên mọi dòng Khám phá | `features/rising/tests/test_watch_seed_china.py`, `features/scoring/tests/test_china.py`, `features/browse/tests/test_china_filter.py` | — |
 | F-013 | Phân loại bằng luật từ khoá, không cần AI: repo chưa có nhãn được luật gắn nhãn (ghi rõ nguồn luật / AI, không ghi đè AI), chạy cho cả kho trong lượt hằng ngày | Chạy thật | `features/taxonomy/` | Bước "Phân loại repo" của lượt hằng ngày; lệnh `manage.py classify --rules`, `--compare-rules` | `features/taxonomy/tests/test_rules.py`, `test_keywords.py`, `test_rule_labelling.py`, `features/rising/tests/test_classify_step.py` | — |
-| F-016 | Hồ sơ quan tâm — gói A: bật / tắt nhóm phân loại; repo chỉ thuộc nhóm đã tắt bị ẩn (xét theo từng lớp) ở trang Khám phá và chi tiết lượt, có nút hiện lại (gói B–D: gắn truy vấn, nhóm riêng, hồ sơ mẫu) | Gói A: chạy thật | `features/interests/`, `features/browse/`, `features/rising/` | Web `/interests/` (thanh bên mục Mục quan tâm); ô "Hiện cả repo của nhóm đã tắt" ở `/` (`&show_disabled=on`) | `features/interests/tests/`, `features/browse/tests/test_disabled_groups.py`, `features/rising/tests/test_views.py` | — |
+| F-016 | Hồ sơ quan tâm — gói A: bật / tắt nhóm phân loại; repo chỉ thuộc nhóm đã tắt bị ẩn (xét theo từng lớp) ở trang Khám phá và chi tiết lượt, có nút hiện lại; gói B: truy vấn theo dõi gắn với nhóm, nhóm tắt thì truy vấn của nó nghỉ, nút tăng mức quét kèm ước tính tối đa (gói C–D: nhóm riêng, hồ sơ mẫu) | Gói A, B: chạy thật | `features/interests/`, `features/rising/`, `features/browse/` | Web `/interests/` (thanh bên Mục quan tâm), `/interests/raise/`; ô "Hiện cả repo của nhóm đã tắt" ở `/` (`&show_disabled=on`); cột Nhóm và ô "Thuộc nhóm" ở `/rising/watch/` | `features/interests/tests/`, `features/browse/tests/test_disabled_groups.py`, `features/rising/tests/test_watch_groups.py`, `test_views.py` | — |
 
 ## Mô-đun lõi và cửa ra ngoài
 
@@ -36,7 +36,7 @@ test ở đâu, đang nợ gì.
 
 ## Chi tiết từng tính năng
 
-### F-016 — Hồ sơ quan tâm (gói A: bật / tắt nhóm)
+### F-016 — Hồ sơ quan tâm (gói A: bật / tắt nhóm; gói B: truy vấn theo nhóm)
 - **Phục vụ vế nào của mục tiêu:** tìm đúng — chỉ thấy mảng mình cần (thiết kế
   `docs/designs/2026-11-29-f016-ho-so-quan-tam.md`, chủ dự án duyệt 2026-11-29).
 - **Người dùng làm gì → thấy gì:** mở **Mục quan tâm** (`/interests/`, thanh bên): mỗi nhóm "Dành cho ai" / "Làm được
@@ -56,7 +56,15 @@ test ở đâu, đang nợ gì.
   `features/browse/tests/test_disabled_groups.py` (ẩn theo từng lớp ở hai kiểu tab, hiện lại, nhóm đang chọn, góc nhìn
   đã lưu giữ đủ mã, chuỗi bộ lọc, số cạnh nhóm, ô tick, số câu truy vấn), `features/rising/tests/test_views.py` (chi tiết
   lượt), `tests/test_layout.py` (thanh bên 4 mục).
-- **Kiểm chứng tay:** mở `/interests/`, tắt "Lập trình viên", mở `/?tab=all`.
+- **Gói B (2026-11-30, thiết kế mục 2.4 / 2.5):** bảng `rising.WatchQueryGroup` (nhiều - nhiều, cả hai lớp; migration
+  `rising/0008`, gắn sẵn 26 truy vấn theo nhãn "Mảng" ở `0009_seed_watch_query_groups`). Truy vấn nghỉ khi đang bật mà
+  mọi nhóm của nó đều tắt; không gắn nhóm thì luôn chạy; không ghi `WatchQuery.enabled` (`rising/watch_groups.py`:
+  `running_watch_ids` dùng ở `_runner._rescan`, `resting_note` hiện ở trang Theo dõi). Form truy vấn có ô "Thuộc nhóm".
+  "Tăng mức quét" (`raise_group_budget`) nâng mỗi truy vấn của nhóm lên bậc kế tiếp của `discovery.BUDGET_CHOICES`;
+  `group_watch_summary` cho số truy vấn và số lượt gọi tối đa thêm; `daily_max_estimate` = tổng mức quét của truy vấn
+  sẽ chạy + ngân sách xác minh, trending, hồ sơ chủ repo, nhân nhịp giãn của GitHub (ghi rõ là tối đa).
+- **Kiểm chứng tay:** mở `/interests/`, tắt "Lập trình viên", mở `/?tab=all`; mở `/rising/watch/` xem cột Nhóm và dòng
+  "Tối đa mỗi ngày".
 - **Nợ liên quan:** không có.
 
 ### F-013 — Phân loại bằng luật từ khoá

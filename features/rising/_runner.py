@@ -12,7 +12,7 @@ from features.catalog import services as catalog
 from features.catalog.models import Repository
 from features.discovery import services as discovery
 from features.discovery.models import ScanRun
-from features.rising import _common, growth
+from features.rising import _common, growth, watch_groups
 from features.rising._common import (
     _CLASSIFY_BUSY,
     _OWNERS_AUTH,
@@ -110,8 +110,11 @@ class _DailyRunner:
     # --- Bước 1: quét lại danh sách theo dõi -------------------------------------------------
 
     def _rescan(self) -> bool:
-        """Mỗi truy vấn đang bật là một lần quét sâu, chạy lần lượt. `False` = lượt phải dừng."""
-        watch_ids = list(WatchQuery.objects.filter(enabled=True).values_list("pk", flat=True))
+        """Mỗi truy vấn đang bật là một lần quét sâu, chạy lần lượt. `False` = lượt phải dừng.
+
+        Truy vấn mà mọi nhóm của nó đang tắt ở trang Mục quan tâm thì nghỉ (F-016 gói B).
+        """
+        watch_ids = watch_groups.running_watch_ids()
         for index, watch_id in enumerate(watch_ids, start=1):
             run = self._check_in()
             if run.stop_requested:
