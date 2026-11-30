@@ -16,6 +16,7 @@ from pytest_django.fixtures import Settings
 
 from features.catalog.models import Repository
 from features.discovery.models import ScanRun
+from features.interests import services as interests
 from features.rising import services
 from features.rising.growth import FLAG_LABELS, Flag, sparkline_points
 from features.rising.models import DailyRun, DailyRunScan, RisingCheck, WatchQuery
@@ -675,6 +676,7 @@ def test_stop_unknown_run_is_404_and_get_is_refused(client: Client) -> None:
         ("/rising/runs/{run}/", "Theo dõi"),
         ("/rising/watch/", "Theo dõi"),
         ("/rising/watch/{watch}/", "Theo dõi"),
+        ("/interests/", "Mục quan tâm"),
     ],
 )
 def test_nav_links_on_every_page(
@@ -690,6 +692,7 @@ def test_nav_links_on_every_page(
         ("/", "Khám phá"),
         ("/scan/", "Quét"),
         ("/rising/watch/", "Theo dõi"),
+        ("/interests/", "Mục quan tâm"),
     ]
     assert [link.text for link in links if link.current] == [current]
 
@@ -712,7 +715,7 @@ def test_nav_ignores_a_same_named_view_of_another_namespace() -> None:
     page = render_to_string("base.html", request=request)
 
     links = nav_links(page)
-    assert len(links) == 3
+    assert len(links) == 4
     assert not [link for link in links if link.current]
 
 
@@ -812,6 +815,27 @@ def test_report_page_shows_labels_and_filters_by_group(client: Client) -> None:
     assert "gia-lap/repo-1" in creators
     assert "gia-lap/repo-2" not in creators
     assert 'value="creator" checked' in creators
+
+
+def test_report_page_hides_repos_only_in_a_disabled_group(client: Client) -> None:
+    # F-016 gói A: như trang Khám phá, xét theo từng lớp; nhóm đang chọn rõ thì không ẩn.
+    run = make_run()
+    for github_id in (1, 2, 3):
+        make_check(run, github_id, stars=300, gain_7d=100 + github_id, is_rising=True)
+    label_repository(make_repo(1), audience=("developer",))
+    label_repository(make_repo(2), audience=("developer", "creator"))
+    interests.set_enabled("audience", "developer", enabled=False)
+
+    page = client.get(detail(run)).text
+    picked = client.get(detail(run), {"audience": "developer"}).text
+
+    assert "gia-lap/repo-1" not in page
+    assert "gia-lap/repo-2" in page
+    assert "gia-lap/repo-3" in page  # chưa phân loại: luôn hiện
+    assert "Đã ẩn 1 repo chỉ thuộc nhóm bạn đã tắt" in page
+    assert 'value="developer"' not in page
+    assert "gia-lap/repo-1" in picked
+    assert "(đang tắt)" in picked
 
 
 # --- Chia trang (trang mặc định nhẹ, tự tải lại không nặng) -----------------------------------

@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from core import background
+from features.interests import services as interests
 from features.rising import growth, services
 from features.rising.forms import ReportFilterForm, WatchQueryForm
 from features.rising.models import DailyRun, WatchQuery
@@ -130,11 +131,22 @@ def _report_context(query: QueryDict, run: DailyRun) -> dict[str, Any]:
         "max_stars": max_stars,
         "min_gain": min_gain,
         "sort": sort,
-        "taxonomy": load_taxonomy(),
+        "audience_groups": _groups("audience", audience),
+        "aspect_groups": _groups("aspects", aspects),
         "selected_audience": audience,
         "selected_aspects": aspects,
         "candidate_min": growth.CANDIDATE_MIN_ESTIMATE_7D,
     }
+
+
+def _groups(axis: str, selected: tuple[str, ...]) -> list[tuple[Any, bool]]:
+    """Ô tick nhóm của một lớp: nhóm đã tắt (F-016) bị bỏ, trừ khi đang được chọn."""
+    profile = interests.profile()
+    return [
+        (category, profile.is_disabled(axis, category.code))
+        for category in load_taxonomy().of(axis)  # type: ignore[arg-type]
+        if not profile.is_disabled(axis, category.code) or category.code in selected
+    ]
 
 
 def _pager(query: QueryDict, name: str, info: services.PageInfo) -> dict[str, Any] | None:

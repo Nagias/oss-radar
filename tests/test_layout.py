@@ -19,6 +19,7 @@ PAGES = [
     "/rising/runs/{run}/",
     "/rising/watch/",
     "/rising/watch/{watch}/",
+    "/interests/",
 ]
 FONT_PRELOAD = "/static/fonts/be-vietnam-pro/be-vietnam-pro-400-vietnamese.woff2"
 
@@ -38,7 +39,7 @@ def test_every_page_has_the_sidebar_with_one_current_item(client: Client, path: 
 
     assert '<aside class="sidebar"' in page
     links = nav_links(page)
-    assert len(links) == 3
+    assert len(links) == 4  # Khám phá, Quét, Theo dõi, Mục quan tâm
     assert len([link for link in links if link.current]) == 1
 
 

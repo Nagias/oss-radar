@@ -219,3 +219,9 @@ thật 10 truy vấn tiếng Trung trên CSDL thật: kho 40.138 → 46.335 repo
 - [x] PR 4 `docs/f016-ho-so-quan-tam` — thiết kế `docs/designs/2026-11-29-f016-ho-so-quan-tam.md`; trợ lý độc lập rà
       (10 điểm, đã xử lý); chủ dự án duyệt 2026-11-29 kể cả 5 đề xuất ở mục 3
 - [ ] F-016 gói A `feat/f016-goi-a-bat-tat-nhom` — kế hoạch `docs/plans/2026-11-29-f016-goi-a.md`
+  - [x] Test đỏ trước; `features/interests/` (`DisabledGroup`, `profile`, `set_enabled`, `group_rows`,
+        trang `/interests/`), ẩn theo từng lớp ở trang Khám phá và chi tiết lượt, ô `show_disabled`, QĐ-25
+  - [x] Kiểm chứng: `poe check` (1.136 test); CSDL thật (chỉ đọc): 26.265 repo chỉ mang nhãn "Lập trình viên"
+        (thiết kế đo 25.940 trước khi gói 1b gắn lại nhãn); trình duyệt trên bản sao không có việc định kỳ: bấm Tắt →
+        Toàn kho 46.234 → 20.024 repo, "Đã ẩn 26.210", Trending ẩn 99, chi tiết lượt ẩn 111, hiện lại về đủ 46.234
+  - [ ] PR, CI xanh, gộp; `migrate` CSDL thật

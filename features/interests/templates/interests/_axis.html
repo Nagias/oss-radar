@@ -1,0 +1,32 @@
+{% load humanize %}{% comment %}Một lớp của trang Mục quan tâm. Biến: title, rows (GroupRow).{% endcomment %}
+<section class="card">
+  <h2>{{ title }}</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Nhóm</th><th class="num">Repo có nhãn</th><th class="num">Tắt thì ẩn</th><th>Trạng thái</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.category.name }}</td>
+            <td class="num">{{ row.repo_count|intcomma }}</td>
+            <td class="num" title="Số repo chỉ có nhãn này ở lớp {{ title }}">{% if row.can_disable %}{{ row.hidden_count|intcomma }}{% else %}—{% endif %}</td>
+            <td>{% if row.enabled %}<span class="badge badge-new">Đang bật</span>{% else %}<span class="badge badge-flag">Đang tắt</span>{% endif %}</td>
+            <td>
+              {% if row.can_disable or not row.enabled %}
+                <form method="post" action="{% url 'interests:page' %}" class="inline-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="axis" value="{{ row.axis }}">
+                  <input type="hidden" name="code" value="{{ row.category.code }}">
+                  <input type="hidden" name="enabled" value="{% if row.enabled %}off{% else %}on{% endif %}">
+                  <button type="submit" class="secondary btn-sm">{% if row.enabled %}Tắt{% else %}Bật lại{% endif %}</button>
+                </form>
+              {% else %}<span class="muted small">luôn bật</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

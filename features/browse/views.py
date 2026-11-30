@@ -8,6 +8,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from features.browse import services
 from features.browse.forms import BrowseForm, SavedViewForm
 from features.browse.models import SavedView
+from features.interests import services as interests
 from features.rising import services as rising
 from features.taxonomy.services import load_taxonomy
 
@@ -36,6 +37,7 @@ def explore(request: HttpRequest) -> HttpResponse:
     filters = form.filters()
     page = services.explore(filters)
     taxonomy = load_taxonomy()
+    profile = interests.profile()
     context = {
         "form": form,
         "filters": filters,
@@ -49,6 +51,7 @@ def explore(request: HttpRequest) -> HttpResponse:
         "save": services.save_state(filters),
         "clear_url": services.clear_url(filters),
         "show_suspicious_url": services.show_suspicious_url(filters),
+        "show_disabled_url": services.show_disabled_url(filters),
         "is_live": rising.today_status().is_live,
         "thresholds": {
             "trending_gain": rising.TRENDING_MIN_GAIN_7D,
@@ -56,8 +59,17 @@ def explore(request: HttpRequest) -> HttpResponse:
             "rising_max_stars": rising.RISING_MAX_STARS,
             "rising_gain": rising.RISING_MIN_GAIN_7D,
         },
-        "audience": [(c, page.counts.get(c.code, 0)) for c in taxonomy.audience],
-        "aspects": [(c, page.counts.get(c.code, 0)) for c in taxonomy.aspects],
+        # Nhóm đã tắt (F-016) không hiện ô tick, trừ khi đang được chọn (vd mở góc nhìn đã lưu).
+        "audience": [
+            (c, page.counts.get(c.code, 0), profile.is_disabled("audience", c.code))
+            for c in taxonomy.audience
+            if not profile.is_disabled("audience", c.code) or c.code in filters.audience
+        ],
+        "aspects": [
+            (c, page.counts.get(c.code, 0), profile.is_disabled("aspects", c.code))
+            for c in taxonomy.aspects
+            if not profile.is_disabled("aspects", c.code) or c.code in filters.aspects
+        ],
         "unclassified_count": page.counts.get(services.UNCLASSIFIED, 0),
         "previous_url": services.page_url(filters, page.page - 1) if page.page > 1 else None,
         "next_url": services.page_url(filters, page.page + 1) if page.page < page.pages else None,

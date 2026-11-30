@@ -22,6 +22,7 @@ test ở đâu, đang nợ gì.
 | F-012 | Trang Khám phá: 3 tab Trending / Đang lên / Toàn kho chung ô tìm (nhiều từ, cả chủ đề) và bộ lọc, chip gỡ từng ô; Góc nhìn đã lưu ở thanh bên; so sánh và sắp theo mốc 7 / 14 / 30 ngày | Chạy thật | `features/browse/` | Web `/` (`?tab=trending\|rising\|all`, `&window=14\|30`), `/views/`; thanh bên mục Góc nhìn; `/repos/`, `/rising/` cũ chuyển hướng 302 | `features/browse/tests/test_explore.py`, `test_windows.py`, `test_saved_views.py`, `test_canonical.py`, `test_context_processor.py` | — |
 | F-004 | Repo Trung Quốc: 10 truy vấn theo dõi tiếng Trung chạy cùng lượt hằng ngày (phần tìm); hai mức "Trung Quốc" / "Tiếng Trung" có lý do, nhãn trên dòng, ô lọc "Chỉ repo Trung Quốc" (gói 3) | Chạy thật | `features/rising/`, `features/scoring/`, `features/browse/` | Trang `/rising/watch/` (dòng 17–26); ô "Chỉ repo Trung Quốc" ở `/` (`&china=on`); nhãn trên mọi dòng Khám phá | `features/rising/tests/test_watch_seed_china.py`, `features/scoring/tests/test_china.py`, `features/browse/tests/test_china_filter.py` | — |
 | F-013 | Phân loại bằng luật từ khoá, không cần AI: repo chưa có nhãn được luật gắn nhãn (ghi rõ nguồn luật / AI, không ghi đè AI), chạy cho cả kho trong lượt hằng ngày | Chạy thật | `features/taxonomy/` | Bước "Phân loại repo" của lượt hằng ngày; lệnh `manage.py classify --rules`, `--compare-rules` | `features/taxonomy/tests/test_rules.py`, `test_keywords.py`, `test_rule_labelling.py`, `features/rising/tests/test_classify_step.py` | — |
+| F-016 | Hồ sơ quan tâm — gói A: bật / tắt nhóm phân loại; repo chỉ thuộc nhóm đã tắt bị ẩn (xét theo từng lớp) ở trang Khám phá và chi tiết lượt, có nút hiện lại (gói B–D: gắn truy vấn, nhóm riêng, hồ sơ mẫu) | Gói A: chạy thật | `features/interests/`, `features/browse/`, `features/rising/` | Web `/interests/` (thanh bên mục Mục quan tâm); ô "Hiện cả repo của nhóm đã tắt" ở `/` (`&show_disabled=on`) | `features/interests/tests/`, `features/browse/tests/test_disabled_groups.py`, `features/rising/tests/test_views.py` | — |
 
 ## Mô-đun lõi và cửa ra ngoài
 
@@ -34,6 +35,29 @@ test ở đâu, đang nợ gì.
 | `templates/base.html` + `static/` | Khung trang chung (thanh bên trái, phần đầu trang) và hệ thiết kế (QĐ-20): `static/css/app.css` token sáng/tối + thành phần (nút, ô nhập, chip, tab, bảng, nhãn, điểm nổi); `static/css/fonts.css` + `static/fonts/be-vietnam-pro/` phông đóng gói sẵn; `static/js/app.js` tăng cường dần (tự lọc, bỏ ô rỗng, phím `/`, hỏi lại). Test HTML đọc theo ý nghĩa qua `tests/html.py` | Mọi template của tính năng (`{% extends "base.html" %}`) | `tests/test_layout.py`, `tests/test_guards.py`, `tests/test_html_helper.py` |
 
 ## Chi tiết từng tính năng
+
+### F-016 — Hồ sơ quan tâm (gói A: bật / tắt nhóm)
+- **Phục vụ vế nào của mục tiêu:** tìm đúng — chỉ thấy mảng mình cần (thiết kế
+  `docs/designs/2026-11-29-f016-ho-so-quan-tam.md`, chủ dự án duyệt 2026-11-29).
+- **Người dùng làm gì → thấy gì:** mở **Mục quan tâm** (`/interests/`, thanh bên): mỗi nhóm "Dành cho ai" / "Làm được
+  gì" có số repo có nhãn, số repo "tắt thì ẩn", trạng thái và nút **Tắt** / **Bật lại** (nhóm "Khác" luôn bật). Ở trang
+  Khám phá (cả ba tab) và trang chi tiết lượt rising, repo chỉ thuộc nhóm đã tắt bị ẩn, có dòng "Đã ẩn N repo chỉ thuộc
+  nhóm bạn đã tắt"; ô tick của nhóm đã tắt không hiện (trừ khi đang được chọn, ghi "(đang tắt)"). Trang Khám phá có ô
+  **Hiện cả repo của nhóm đã tắt** (`show_disabled`, ghi sau `window`, chỉ khi bật).
+- **Luật ẩn (thiết kế mục 2.3):** repo bị ẩn khi, TRONG LỚP của nhóm đã tắt, mọi nhãn của nó đều thuộc nhóm đã tắt; repo
+  không có nhãn ở lớp đó (kể cả chưa phân loại) luôn hiện; nhóm đang được chọn rõ trong bộ lọc không gây ẩn. Tắt nhóm
+  không xoá dữ liệu, không đổi `categories.toml` (không làm nhãn AI bị coi là cũ).
+- **Luồng chạy:** `interests.services.set_enabled` (kiểm mã có trong bộ nhóm, không tắt `khac`) → bảng `DisabledGroup`
+  (migration `interests/0001`); `hidden_repository_ids(keep=)` trả truy vấn con mỗi lớp qua
+  `taxonomy.services.repository_ids_only_labelled` → `browse._hide_disabled` (Toàn kho: trong CSDL; Trending / Đang lên:
+  một câu truy vấn trên các dòng báo cáo) và `rising.report._without_disabled`. `interests.profile()` đọc một câu,
+  không giữ bộ nhớ đệm. `taxonomy.services.single_label_counts` cho cột "tắt thì ẩn".
+- **Kiểm chứng tự động:** `features/interests/tests/` (lưu, đọc một câu, mã lạ, "Khác", trang, form POST),
+  `features/browse/tests/test_disabled_groups.py` (ẩn theo từng lớp ở hai kiểu tab, hiện lại, nhóm đang chọn, góc nhìn
+  đã lưu giữ đủ mã, chuỗi bộ lọc, số cạnh nhóm, ô tick, số câu truy vấn), `features/rising/tests/test_views.py` (chi tiết
+  lượt), `tests/test_layout.py` (thanh bên 4 mục).
+- **Kiểm chứng tay:** mở `/interests/`, tắt "Lập trình viên", mở `/?tab=all`.
+- **Nợ liên quan:** không có.
 
 ### F-013 — Phân loại bằng luật từ khoá
 - **Phục vụ vế nào của mục tiêu:** tìm đúng — repo mới vẫn có nhãn nhóm khi không có AI (tài khoản Gemini bị khoá
@@ -349,6 +373,5 @@ test ở đâu, đang nợ gì.
 | F-003 | Làm giàu: số contributor, tổ chức đứng sau, xác minh tổ chức, quốc gia | tìm đúng |
 | F-014 | Lọc kết quả kém: repo đã đóng, bỏ hoang, ít star không tăng, lạc đề — ẩn mặc định, có lý do (gói 2) | không rác |
 | F-015 | Điểm gợi ý và tab Gợi ý theo "Dành cho ai", tính bằng luật (gói 4) | tìm đúng |
-| F-016 | Hồ sơ quan tâm: bật / tắt nhóm, gắn truy vấn theo dõi với nhóm, thêm nhóm riêng bằng từ khoá, hồ sơ mẫu — thiết kế `docs/designs/2026-11-29-f016-ho-so-quan-tam.md` đã duyệt 2026-11-29, gói A đang làm | tìm đúng, tìm đủ |
 | F-008 | Nguồn khám phá phụ Exa, Tavily | tìm đủ |
 | F-009 | Thông báo rising star hằng ngày | rising star |

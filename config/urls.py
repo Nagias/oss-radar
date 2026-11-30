@@ -7,4 +7,5 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("", include("features.browse.urls")),
     path("", include("features.discovery.urls")),
     path("rising/", include("features.rising.urls")),
+    path("interests/", include("features.interests.urls")),
 ]

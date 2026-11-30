@@ -9,6 +9,7 @@ from django.db.models import OuterRef, QuerySet, Subquery
 from django.utils import formats, timezone
 
 from features.catalog.models import Repository
+from features.interests import services as interests
 from features.rising import growth
 from features.rising._common import _growth_facts
 from features.rising.models import DailyRun, DailyRunScan, RisingCheck
@@ -95,6 +96,8 @@ class DailyReport:
     verified_count: int
     # Số rising star của lượt (ngưỡng mặc định, như `run.rising_count`) bị ẩn vì "Nghi cao".
     hidden_rising_count: int
+    # Dòng qua bộ lọc nhưng chỉ thuộc nhóm đã tắt ở trang Mục quan tâm (F-016): không hiện.
+    disabled_hidden_count: int = 0
 
 
 def daily_report(
@@ -141,6 +144,8 @@ def daily_report(
         and check.gain_7d >= min_gain
         and _has_labels(labels.get(check.repository_id), audience=audience, aspects=aspects)
     ]
+    before_disabled = len(verified)
+    verified = _without_disabled(verified, audience=audience, aspects=aspects)
     # "Mới vào danh sách": hôm trước chưa nằm trong danh sách với CÙNG ngưỡng đang lọc.
     previous = _reported_runs().filter(day__lt=run.day).order_by("-day").first()
     previous_rising: set[int] = set()
@@ -189,7 +194,23 @@ def daily_report(
         scans=list(run.scans.select_related("scan_run", "watch_query").order_by("position", "pk")),
         verified_count=len(all_verified),
         hidden_rising_count=hidden_rising,
+        disabled_hidden_count=before_disabled - len(verified),
     )
+
+
+def _without_disabled(
+    checks: list[RisingCheck], *, audience: Sequence[str], aspects: Sequence[str]
+) -> list[RisingCheck]:
+    """Bỏ dòng chỉ thuộc nhóm đã tắt (F-016, xét theo từng lớp; nhóm đang chọn không gây ẩn)."""
+    if not checks:
+        return checks
+    kept = Repository.objects.filter(pk__in=[check.repository_id for check in checks])
+    for subquery in interests.hidden_repository_ids(
+        keep={"audience": audience, "aspects": aspects}
+    ):
+        kept = kept.exclude(pk__in=subquery)
+    kept_ids = set(kept.values_list("pk", flat=True))
+    return [check for check in checks if check.repository_id in kept_ids]
 
 
 # Hai loại danh sách của trang Khám phá (F-012).
