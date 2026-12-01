@@ -12,7 +12,7 @@ from features.discovery.services import BUDGET_CHOICES, forbidden_qualifier_hint
 from features.rising.growth import RISING_MAX_STARS, RISING_MIN_GAIN_7D
 from features.rising.models import WatchQuery
 from features.rising.services import SORT_GAIN, SORT_POTENTIAL
-from features.taxonomy.services import load_taxonomy
+from features.taxonomy.services import all_groups
 
 DEFAULT_WATCH_BUDGET = 300  # mức "Sâu": đủ quét trọn một truy vấn cỡ vài nghìn repo
 
@@ -45,7 +45,7 @@ class WatchQueryForm(_WatchQueryFormBase):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        taxonomy = load_taxonomy()
+        taxonomy = all_groups()
         self.fields["groups"].choices = [  # type: ignore[attr-defined]
             (f"{axis}:{category.code}", f"{axis_label} · {category.name}")
             for axis, axis_label in (("audience", "Dành cho ai"), ("aspects", "Làm được gì"))
@@ -148,7 +148,7 @@ class ReportFilterForm(forms.Form):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        taxonomy = load_taxonomy()  # nạp một lần mỗi lần mở app (sửa file → khởi động lại app)
+        taxonomy = all_groups()  # bộ nhóm gốc + nhóm riêng (F-016 gói C)
         self.fields["audience"].choices = [(c.code, c.name) for c in taxonomy.audience]  # type: ignore[attr-defined]
         self.fields["aspects"].choices = [(c.code, c.name) for c in taxonomy.aspects]  # type: ignore[attr-defined]
 

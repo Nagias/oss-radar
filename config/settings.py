@@ -152,6 +152,8 @@ SCHEDULED_JOBS: list[str] = [
     "features.discovery.services.resume_interrupted_scan",
     "features.rising.services.run_daily_if_due",
     "features.rising.services.classify_backlog_if_due",
+    # F-016 gói C: bộ nhóm riêng vừa đổi thì gắn lại nhãn (rẻ khi không đổi: hai câu truy vấn).
+    "features.taxonomy.services.apply_custom_labels",
 ]
 
 

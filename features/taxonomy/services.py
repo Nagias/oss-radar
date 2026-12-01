@@ -20,6 +20,16 @@ from django.utils import timezone
 from features.catalog.models import Repository
 from features.taxonomy.categories import AXES, OTHER, Axis, Category
 from features.taxonomy.categories import load_taxonomy as load_taxonomy
+from features.taxonomy.custom import CustomOutcome as CustomOutcome
+from features.taxonomy.custom import Preview as Preview
+from features.taxonomy.custom import add_custom_group as add_custom_group
+from features.taxonomy.custom import all_groups as all_groups
+from features.taxonomy.custom import apply_custom_labels as apply_custom_labels
+from features.taxonomy.custom import custom_groups as custom_groups
+from features.taxonomy.custom import custom_labels_pending as custom_labels_pending
+from features.taxonomy.custom import delete_custom_group as delete_custom_group
+from features.taxonomy.custom import is_custom_code as is_custom_code
+from features.taxonomy.custom import preview_custom_group as preview_custom_group
 from features.taxonomy.keywords import load_keywords
 from features.taxonomy.models import ClassifyMiss, ClassifyRun, RepoClassification, RepoLabel
 from features.taxonomy.prompt import (
@@ -73,6 +83,9 @@ class RepoLabels:
     audience: tuple[Category, ...]
     aspects: tuple[Category, ...]
     reason: str
+    # F-016 gói C: mã các nhãn nhóm riêng trong `aspects` và lý do của chúng (từ khoá đã khớp).
+    custom_codes: frozenset[str] = frozenset()
+    custom_reason: str = ""
 
 
 @dataclass(slots=True)
@@ -314,11 +327,15 @@ def classify_catalog(
 
 
 def labels_for(repository_ids: Iterable[int]) -> dict[int, RepoLabels]:
-    """Nhãn của các repo đã phân loại, theo `Repository.pk`. Repo chưa phân loại thì vắng mặt."""
+    """Nhãn của các repo theo `Repository.pk`; repo không có nhãn nào thì vắng mặt.
+
+    Repo chưa phân loại nhưng có nhãn nhóm riêng (F-016 gói C) vẫn có mặt, chỉ với nhãn đó.
+    """
     ids = sorted(set(repository_ids))
-    taxonomy = load_taxonomy()
+    taxonomy = all_groups()
     reasons: dict[int, str] = {}
     codes: dict[int, list[tuple[str, str]]] = {}
+    custom: dict[int, list[tuple[str, str]]] = {}
     for start in range(0, len(ids), _IN_BATCH):
         chunk = ids[start : start + _IN_BATCH]
         reasons.update(
@@ -326,19 +343,24 @@ def labels_for(repository_ids: Iterable[int]) -> dict[int, RepoLabels]:
                 "repository_id", "reason"
             )
         )
-        for repository_id, axis, code in (
+        for repository_id, axis, code, is_custom, note in (
             RepoLabel.objects.filter(repository_id__in=chunk)
             .order_by("pk")
-            .values_list("repository_id", "axis", "code")
+            .values_list("repository_id", "axis", "code", "custom", "note")
         ):
             codes.setdefault(repository_id, []).append((axis, code))
+            if is_custom:
+                custom.setdefault(repository_id, []).append((code, note))
     result: dict[int, RepoLabels] = {}
-    for repository_id, reason in reasons.items():
+    for repository_id in sorted(set(reasons) | set(custom)):
         pairs = codes.get(repository_id, [])
+        own = custom.get(repository_id, [])
         result[repository_id] = RepoLabels(
             audience=_categories(taxonomy.category, pairs, RepoLabel.Axis.AUDIENCE),
             aspects=_categories(taxonomy.category, pairs, RepoLabel.Axis.ASPECTS),
-            reason=reason,
+            reason=reasons.get(repository_id, ""),
+            custom_codes=frozenset(code for code, _note in own),
+            custom_reason="; ".join(note for _code, note in own),
         )
     return result
 
@@ -468,7 +490,8 @@ def compare_rules_with_ai() -> RuleComparison:
     """Đo luật so với nhãn đang lưu (do AI gắn) trên mọi repo đã phân loại. Chỉ đọc."""
     taxonomy = load_taxonomy()
     stored: dict[int, set[tuple[str, str]]] = {}
-    for repository_id, axis, code in RepoLabel.objects.values_list("repository_id", "axis", "code"):
+    base_labels = RepoLabel.objects.filter(custom=False)
+    for repository_id, axis, code in base_labels.values_list("repository_id", "axis", "code"):
         stored.setdefault(repository_id, set()).add((axis, code))
     ai: dict[tuple[str, str], int] = {}
     rule: dict[tuple[str, str], int] = {}
@@ -555,7 +578,7 @@ def classify_catalog_by_rules(
                     if previous is None:
                         report.unplaced += 1
                     else:
-                        RepoLabel.objects.filter(repository=repo).delete()
+                        RepoLabel.objects.filter(repository=repo, custom=False).delete()
                         previous.delete()
                         report.removed += 1
                 elif (
@@ -631,7 +654,7 @@ def _save(
                 },
             )
             ClassifyMiss.objects.filter(repository=repo).delete()
-            RepoLabel.objects.filter(repository=repo).delete()
+            RepoLabel.objects.filter(repository=repo, custom=False).delete()
             RepoLabel.objects.bulk_create(
                 [
                     RepoLabel(repository=repo, axis=RepoLabel.Axis.AUDIENCE, code=c)
@@ -664,7 +687,7 @@ def _save_rule_labels(
             "rules_version": version,
         },
     )
-    RepoLabel.objects.filter(repository=repo).delete()
+    RepoLabel.objects.filter(repository=repo, custom=False).delete()
     RepoLabel.objects.bulk_create(
         [
             *(

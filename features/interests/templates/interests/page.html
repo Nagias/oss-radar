@@ -24,4 +24,37 @@
 
 {% include "interests/_axis.html" with title="Dành cho ai" items=audience %}
 {% include "interests/_axis.html" with title="Làm được gì" items=aspects %}
+
+<section class="card">
+  <h2>Thêm nhóm riêng</h2>
+  <p class="muted small">
+    Nhóm riêng nằm ở lớp "Làm được gì" và được gắn bằng từ khoá (không cần AI) cho cả kho, kể cả repo đã có nhãn AI. Repo
+    vào nhóm khi khớp một từ khoá mạnh, hoặc hai từ khoá yếu, trong chủ đề, tên hoặc mô tả. Bấm "Xem trước" để biết nhóm
+    sẽ gắn cho bao nhiêu repo trước khi lưu. Sau khi lưu, nhãn được gắn trong vài phút (việc nền) và được gắn lại mỗi
+    ngày cho repo mới.
+  </p>
+  {% if custom_pending %}<p class="notice">Nhóm riêng vừa đổi — đang chờ gắn nhãn (việc nền, vài phút).</p>{% endif %}
+  <form method="post" action="{% url 'interests:custom' %}" class="watch-form">
+    {% csrf_token %}
+    <div class="field-grid compact">
+      {% for field in custom_form %}{% if field.name != "action" %}
+        <div class="field{% if field.name != 'name' %} field-wide{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="hint">{{ field.help_text }}</p>{% endif %}
+        </div>
+      {% endif %}{% endfor %}
+    </div>
+    <div class="inline-form">
+      <button type="submit" name="action" value="preview" class="secondary">Xem trước</button>
+      <button type="submit" name="action" value="save">Lưu nhóm</button>
+    </div>
+  </form>
+  {% if preview %}
+    <p><strong>Nhóm này sẽ gắn cho {{ preview.count|intcomma }} repo</strong> trong kho.{% if preview.examples %} Ví dụ (nhiều star trước):{% endif %}</p>
+    {% if preview.examples %}
+      <ul>{% for example in preview.examples %}<li><code>{{ example.full_name }}</code> · {{ example.stars|intcomma }} star · khớp: {{ example.keywords|join:", " }}</li>{% endfor %}</ul>
+    {% endif %}
+  {% endif %}
+</section>
 {% endblock %}

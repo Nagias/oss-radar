@@ -12,7 +12,10 @@
       <tbody>
         {% for row, watch in items %}
           <tr>
-            <td>{{ row.category.name }}</td>
+            <td>{{ row.category.name }}{% if row.is_custom %} <span class="badge badge-known">Nhóm riêng</span>
+              <form method="post" action="{% url 'interests:custom_delete' row.category.code %}" class="inline-form" data-confirm="Xoá nhóm «{{ row.category.name }}» và mọi nhãn của nó? Không hoàn tác được.">
+                {% csrf_token %}<button type="submit" class="btn-ghost btn-sm">Xoá</button>
+              </form>{% endif %}</td>
             <td class="num">{{ row.repo_count|intcomma }}</td>
             <td class="num" title="Số repo chỉ có nhãn này ở lớp {{ title }}">{% if row.can_disable %}{{ row.hidden_count|intcomma }}{% else %}—{% endif %}</td>
             <td>{% if row.enabled %}<span class="badge badge-new">Đang bật</span>{% else %}<span class="badge badge-flag">Đang tắt</span>{% endif %}</td>

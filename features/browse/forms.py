@@ -15,11 +15,11 @@ from features.browse.filters import (
     canonical_query,
 )
 from features.browse.models import SavedView
-from features.taxonomy.services import load_taxonomy
+from features.taxonomy.services import all_groups
 
 
 def _choices(axis: str) -> list[tuple[str, str]]:
-    taxonomy = load_taxonomy()
+    taxonomy = all_groups()
     categories = taxonomy.audience if axis == "audience" else taxonomy.aspects
     return [(category.code, category.name) for category in categories]
 

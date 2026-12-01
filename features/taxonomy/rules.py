@@ -62,6 +62,15 @@ def classify_by_rules(repo: RepoForPrompt, keywords: Keywords, taxonomy: Taxonom
     )
 
 
+def match_group(group: GroupKeywords, repo: RepoForPrompt) -> tuple[int, tuple[str, ...]]:
+    """Điểm và từ khoá đã khớp của MỘT nhóm từ khoá với một repo — cùng cách khớp của luật gốc.
+
+    Dùng cho nhóm riêng (F-016 gói C): nhóm đủ `ASPECT_MIN_POINTS` thì gắn nhãn.
+    """
+    found = _match("", group, _Text.of(repo))
+    return (0, ()) if found is None else (found.points, found.keywords)
+
+
 @dataclass(frozen=True, slots=True)
 class _Text:
     """Chữ của repo ở hai dạng: chuỗi từ nối bằng `-` (khớp nguyên từ), chữ thường (chữ Hán)."""

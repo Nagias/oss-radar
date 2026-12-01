@@ -12,7 +12,7 @@ from features.interests import services as interests
 from features.rising import growth, services
 from features.rising.forms import ReportFilterForm, WatchQueryForm
 from features.rising.models import DailyRun, WatchQuery
-from features.taxonomy.services import load_taxonomy
+from features.taxonomy.services import all_groups
 
 
 @require_GET
@@ -144,7 +144,7 @@ def _groups(axis: str, selected: tuple[str, ...]) -> list[tuple[Any, bool]]:
     profile = interests.profile()
     return [
         (category, profile.is_disabled(axis, category.code))
-        for category in load_taxonomy().of(axis)  # type: ignore[arg-type]
+        for category in all_groups().of(axis)  # type: ignore[arg-type]
         if not profile.is_disabled(axis, category.code) or category.code in selected
     ]
 
