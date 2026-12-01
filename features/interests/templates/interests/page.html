@@ -15,6 +15,51 @@
 
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
+{% if import_plan %}
+  <section class="card">
+    <h2>Xem trước hồ sơ</h2>
+    <ul>
+      <li>Sẽ tắt: {{ import_plan.turn_off|join:", "|default:"không nhóm nào" }}</li>
+      <li>Sẽ bật lại: {{ import_plan.turn_on|join:", "|default:"không nhóm nào" }}</li>
+      <li>Nhóm riêng mới: {% for spec in import_plan.new_custom_groups %}{{ spec.name }}{% if not forloop.last %}, {% endif %}{% empty %}không có{% endfor %}</li>
+      <li>Truy vấn theo dõi mới: {{ import_plan.new_queries|length }}{% if import_plan.extra_calls %} — tối đa thêm {{ import_plan.extra_calls|intcomma }} lượt gọi GitHub mỗi ngày{% endif %}</li>
+    </ul>
+    <p class="muted small">Nhóm riêng và truy vấn đã có (trùng tên / trùng truy vấn) được giữ nguyên, không bị ghi đè.</p>
+    <form method="post" action="{% url 'interests:import' %}" class="inline-form">
+      {% csrf_token %}
+      <input type="hidden" name="step" value="apply">
+      <textarea name="text" hidden>{{ import_text }}</textarea>
+      <button type="submit">Áp dụng hồ sơ này</button>
+      <a class="btn btn-ghost btn-sm" href="{% url 'interests:page' %}">Huỷ</a>
+    </form>
+  </section>
+{% endif %}
+
+<section class="card">
+  <h2>Hồ sơ mẫu</h2>
+  <p class="muted small">Chọn nhanh một bộ nhóm bật / tắt có sẵn. Bấm là xem trước, chưa đổi gì cho tới khi bấm "Áp dụng".</p>
+  <div class="checks">
+    {% for template in templates %}
+      <form method="post" action="{% url 'interests:import' %}" class="inline-form">
+        {% csrf_token %}
+        <input type="hidden" name="step" value="preview">
+        <button type="submit" name="template" value="{{ template.key }}" class="secondary btn-sm" title="{{ template.summary }}">{{ template.name }}</button>
+      </form>
+    {% endfor %}
+  </div>
+  <p class="muted small">
+    <a href="{% url 'interests:export' %}">Tải hồ sơ hiện tại (.json)</a> — gồm nhóm đang tắt, nhóm riêng và truy vấn theo
+    dõi, để gửi người khác hoặc cất đi.
+  </p>
+  <form method="post" action="{% url 'interests:import' %}" enctype="multipart/form-data" class="inline-form">
+    {% csrf_token %}
+    <input type="hidden" name="step" value="preview">
+    <label for="id_profile_file">Nhập hồ sơ từ file:</label>
+    <input type="file" id="id_profile_file" name="file" accept=".json,application/json">
+    <button type="submit" class="secondary btn-sm">Xem trước</button>
+  </form>
+</section>
+
 <p class="muted small">
   Tắt mọi nhóm của một truy vấn theo dõi thì truy vấn đó tạm nghỉ ở lượt quét hằng ngày (không đổi công tắc Bật / Tắt của
   truy vấn ở trang <a href="{% url 'rising:watch' %}">Theo dõi</a>). "Tăng mức quét" nâng mỗi truy vấn của nhóm lên một bậc

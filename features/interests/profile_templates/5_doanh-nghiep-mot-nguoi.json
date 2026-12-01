@@ -1,0 +1,6 @@
+{
+  "_name": "Doanh nghiệp một người",
+  "_summary": "Giữ bán hàng, marketing, năng suất, agent, nội dung; tắt làm game và nghiên cứu.",
+  "version": 1,
+  "disabled": ["audience:gamedev", "audience:research", "aspects:game", "aspects:ai_infra"]
+}

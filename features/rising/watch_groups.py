@@ -140,3 +140,67 @@ def _seconds_per_call() -> float:
 def _minutes(calls: int, seconds: float) -> int:
     # Làm tròn giây trước khi chia (như `daily_estimate`): tránh sai số của số thực.
     return math.ceil(round(calls * seconds) / 60)
+
+
+# --- Hồ sơ quan tâm: xuất / nhập truy vấn theo dõi (F-016 gói D) ----------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class WatchSpec:
+    """Một truy vấn theo dõi dạng thuần (để xuất ra file hồ sơ hoặc thêm từ file hồ sơ)."""
+
+    label: str
+    query: str
+    min_stars: int
+    max_stars: int | None
+    budget: int
+    enabled: bool
+    groups: tuple[tuple[str, str], ...]  # (lớp, mã nhóm)
+
+
+def watch_specs() -> list[WatchSpec]:
+    """Mọi truy vấn theo dõi theo thứ tự danh sách, kèm nhóm của chúng."""
+    return [
+        WatchSpec(
+            label=watch.label,
+            query=watch.query,
+            min_stars=watch.min_stars,
+            max_stars=watch.max_stars,
+            budget=watch.budget,
+            enabled=watch.enabled,
+            groups=tuple(group_pairs(watch)),
+        )
+        for watch in WatchQuery.objects.prefetch_related("groups")
+    ]
+
+
+def existing_queries() -> frozenset[str]:
+    return frozenset(WatchQuery.objects.values_list("query", flat=True))
+
+
+def add_watch_queries(specs: Sequence[WatchSpec]) -> int:
+    """Thêm truy vấn chưa có (so theo chuỗi truy vấn) vào cuối danh sách; truy vấn đã có giữ nguyên.
+
+    Bên gọi đã kiểm từng mục (mức quét, truy vấn, nhóm). Trả số truy vấn đã thêm.
+    """
+    have = set(existing_queries())
+    position = max(WatchQuery.objects.values_list("position", flat=True), default=0)
+    added = 0
+    with transaction.atomic():
+        for spec in specs:
+            if spec.query in have:
+                continue
+            position += 1
+            watch = WatchQuery.objects.create(
+                label=spec.label,
+                query=spec.query,
+                min_stars=spec.min_stars,
+                max_stars=spec.max_stars,
+                budget=spec.budget,
+                enabled=spec.enabled,
+                position=position,
+            )
+            set_watch_groups(watch, list(spec.groups))
+            have.add(spec.query)
+            added += 1
+    return added

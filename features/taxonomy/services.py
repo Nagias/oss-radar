@@ -25,6 +25,7 @@ from features.taxonomy.custom import Preview as Preview
 from features.taxonomy.custom import add_custom_group as add_custom_group
 from features.taxonomy.custom import all_groups as all_groups
 from features.taxonomy.custom import apply_custom_labels as apply_custom_labels
+from features.taxonomy.custom import check_keywords as check_keywords
 from features.taxonomy.custom import custom_groups as custom_groups
 from features.taxonomy.custom import custom_labels_pending as custom_labels_pending
 from features.taxonomy.custom import delete_custom_group as delete_custom_group
