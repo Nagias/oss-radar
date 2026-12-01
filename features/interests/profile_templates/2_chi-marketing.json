@@ -1,0 +1,6 @@
+{
+  "_name": "Chỉ marketing",
+  "_summary": "Tắt lập trình, làm game, nghiên cứu; giữ marketing, mạng xã hội, quảng cáo, viết nội dung, video, ảnh, agent.",
+  "version": 1,
+  "disabled": ["audience:developer", "audience:gamedev", "audience:research", "aspects:devtools", "aspects:ai_infra", "aspects:game", "aspects:webapp"]
+}

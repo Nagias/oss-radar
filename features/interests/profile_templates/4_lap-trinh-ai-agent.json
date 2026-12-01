@@ -1,0 +1,6 @@
+{
+  "_name": "Lập trình và AI Agent",
+  "_summary": "Giữ agent, công cụ lập trình, hạ tầng AI, web, crawl; tắt marketing, sáng tạo, game, bán hàng.",
+  "version": 1,
+  "disabled": ["audience:marketer", "audience:creator", "audience:gamedev", "audience:business", "aspects:video", "aspects:image", "aspects:audio", "aspects:social", "aspects:ads", "aspects:game", "aspects:commerce", "aspects:writing"]
+}

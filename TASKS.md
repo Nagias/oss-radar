@@ -232,11 +232,18 @@ thật 10 truy vấn tiếng Trung trên CSDL thật: kho 40.138 → 46.335 repo
         đa 6.000 lượt; tắt Marketer + Mạng xã hội → 5 truy vấn marketing nghỉ, tối đa 5.000; bấm "Tăng mức quét" ở
         AI Agent: 4 truy vấn 300 → 1.000, 5 truy vấn 50 → 300, tối đa 9.050 (khớp "thêm 4.050" trang báo trước)
   - [x] PR Nagias/oss-radar#23, CI xanh, gộp; CSDL thật đã sao lưu, `migrate`: 26 truy vấn có nhóm (37 dòng gắn)
-- [ ] F-016 gói C `feat/f016-goi-c-nhom-rieng` — kế hoạch `docs/plans/2026-11-30-f016-goi-c.md`
+- [x] F-016 gói C `feat/f016-goi-c-nhom-rieng` — kế hoạch `docs/plans/2026-11-30-f016-goi-c.md`
   - [x] Test đỏ trước; `CustomGroup`, `RepoLabel.custom` (migration `taxonomy/0004`), `taxonomy/custom.py`, việc
         định kỳ và lượt hằng ngày gắn nhãn nhóm riêng, phần "Thêm nhóm riêng" ở trang Mục quan tâm, QĐ-26
   - [x] Kiểm chứng: `poe check` (1.176 test); bản sao CSDL thật: nhóm "Thương mại điện tử Trung Quốc" (淘宝, 拼多多,
         shopify, 电商 / shop, store, cart) — xem trước 220 repo (2,7 giây) = gắn thật 220 (2,9 giây), 213 trong số đó
         đã có nhãn AI / luật; chạy lại không đổi bỏ qua ngay; luật gốc gắn lại vẫn còn 220 / 220; đọc tay 20: 16 đúng,
         4 chỉ nhắc 电商 như một công dụng; trình duyệt: xem trước "Giáo dục" 110 repo, lọc nhóm riêng 219 repo
-  - [ ] PR, CI xanh, gộp; `migrate` CSDL thật
+  - [x] PR Nagias/oss-radar#24, CI xanh, gộp; CSDL thật đã nâng cấp (app của chủ dự án tự `migrate` khi mở)
+- [ ] F-016 gói D `feat/f016-goi-d-ho-so-mau` — kế hoạch `docs/plans/2026-12-02-f016-goi-d.md`
+  - [x] Test đỏ trước; `interests/profiles.py` (xuất, kiểm + xem trước, áp dụng), 5 hồ sơ mẫu, trang Mục quan tâm
+  - [x] Kiểm chứng: `poe check` (1.194 test); bản sao CSDL thật (1 nhóm riêng, 35 truy vấn của chủ dự án), gửi yêu cầu
+        web thật qua các view: tải hồ sơ (đủ nhóm riêng và 35 truy vấn); mẫu "Chỉ marketing" xem trước 7 nhóm sẽ tắt,
+        chưa đổi gì, áp dụng thì tắt đúng 7 nhóm; nhập lại file vừa tải về đúng như cũ, không sinh trùng; hồ sơ hỏng
+        bị từ chối (400, có câu báo)
+  - [ ] PR, CI xanh, gộp

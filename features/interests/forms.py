@@ -34,5 +34,14 @@ class CustomGroupForm(forms.Form):
         return [word.strip().lower() for word in parts if word.strip()]
 
 
+class ProfileImportForm(forms.Form):
+    """Nhập hồ sơ (F-016 gói D): từ file, chữ dán vào, hoặc hồ sơ mẫu; xem trước rồi áp dụng."""
+
+    step = forms.ChoiceField(choices=[("preview", "Xem trước"), ("apply", "Áp dụng")])
+    file = forms.FileField(label="File hồ sơ (.json)", required=False)
+    text = forms.CharField(label="Nội dung hồ sơ", required=False, widget=forms.Textarea)
+    template = forms.CharField(label="Hồ sơ mẫu", required=False, max_length=60)
+
+
 class GroupSwitchForm(GroupForm):
     enabled = forms.ChoiceField(label="Trạng thái", choices=[("on", "Bật"), ("off", "Tắt")])
