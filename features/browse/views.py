@@ -49,6 +49,7 @@ def explore(request: HttpRequest) -> HttpResponse:
         "chips": services.active_chips(filters),
         "filters_open": services.has_more_filters(filters),
         "save": services.save_state(filters),
+        "saved_views": services.saved_views(filters),
         "clear_url": services.clear_url(filters),
         "show_suspicious_url": services.show_suspicious_url(filters),
         "show_disabled_url": services.show_disabled_url(filters),

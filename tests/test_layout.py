@@ -14,6 +14,7 @@ pytestmark = pytest.mark.django_db
 
 PAGES = [
     "/",
+    "/views/",
     "/scan/",
     "/scans/{scan}/",
     "/rising/runs/{run}/",
@@ -38,6 +39,8 @@ def test_every_page_has_the_sidebar_with_one_current_item(client: Client, path: 
     page = _page(client, path)
 
     assert '<aside class="sidebar"' in page
+    sidebar_html = page.split('<aside class="sidebar"', 1)[1].split("</aside>", 1)[0]
+    assert "Góc nhìn" not in sidebar_html
     links = nav_links(page)
     assert len(links) == 4  # Khám phá, Quét, Theo dõi, Mục quan tâm
     assert len([link for link in links if link.current]) == 1
