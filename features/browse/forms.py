@@ -100,7 +100,7 @@ class BrowseForm(forms.Form):
         )
 
 
-# Giới hạn số góc nhìn: thanh bên còn đọc được, và một người dùng thật hiếm khi cần hơn.
+# Giới hạn số góc nhìn: hàng góc nhìn ở trang Khám phá còn đọc được; hiếm người cần nhiều hơn.
 MAX_SAVED_VIEWS = 50
 MAX_QUERY_LENGTH = 1000
 _BAD_QUERY = "Bộ lọc không hợp lệ ({fields}) — mở lại trang Khám phá, chọn lại bộ lọc rồi lưu."

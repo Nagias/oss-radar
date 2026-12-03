@@ -167,7 +167,7 @@
 - [ ] Chạy thật `classify --budget 1` trên bản sao CSDL — bị chặn: 27/11 Gemini hết hạn mức (chờ ~3 giờ); 28/11
       CLI Proxy trả 403 "service has been disabled in this account for violation of Terms of Service". Chờ chủ dự
       án có tài khoản / nguồn AI khác
-- [ ] PR Nagias/oss-radar#12, CI xanh, chủ dự án duyệt → squash-merge
+- [x] PR Nagias/oss-radar#12, CI xanh, gộp (commit `2730736`)
 
 ## Bộ luật thay AI (2026-11-28) — thiết kế `docs/designs/2026-11-28-f013-f015-bo-luat.md`
 
@@ -193,7 +193,7 @@
   - [x] PR Nagias/oss-radar#16, CI xanh, gộp 2026-11-29; CSDL thật đã sao lưu, `migrate`, `classify --rules`: 5.159
         repo có nhãn luật, 1.038 chưa xếp được, 40.138 nhãn AI giữ nguyên; chạy lần hai không ghi gì
 - [ ] Gói 2 — Luật A: lọc kết quả kém (F-014)
-- [ ] Gói 3 — đánh dấu repo Trung Quốc (F-004)
+- [x] Gói 3 — đánh dấu repo Trung Quốc (F-004) — Nagias/oss-radar#20
 - [ ] Gói 4 — điểm gợi ý và tab Gợi ý (F-015)
 
 ## Mốc 14/30 ngày, nhãn bằng luật, lọc repo Trung Quốc, hồ sơ quan tâm (2026-11-29)
@@ -202,7 +202,7 @@ Chủ dự án duyệt kế hoạch 4 PR ngày 2026-11-29: mốc 14/30 ngày ch�
 gói 3 của bộ luật; cuối cùng viết thiết kế F-016 "Hồ sơ quan tâm" rồi dừng chờ duyệt. Trước đó (đêm 28/11) đã quét
 thật 10 truy vấn tiếng Trung trên CSDL thật: kho 40.138 → 46.335 repo, repo có chữ Hán 3.995 → 9.319.
 
-- [ ] PR 1 `feat/moc-14-30-ngay` — kế hoạch `docs/plans/2026-11-29-moc-14-30-ngay.md`
+- [x] PR 1 `feat/moc-14-30-ngay` — kế hoạch `docs/plans/2026-11-29-moc-14-30-ngay.md`
   - [x] Test đỏ trước; cột `RisingCheck.gain_14d` + migration `rising/0007` (điền từ chuỗi 30 ngày); ô "So sánh trong"
         7 / 14 / 30 ngày ở trang Khám phá; cột +14 ngày ở chi tiết lượt
   - [x] Kiểm chứng: `poe check` (1.057 test); CSDL thật đã sao lưu và migrate: 1.545 / 1.545 dòng có số 14 ngày, 0 dòng
@@ -240,10 +240,23 @@ thật 10 truy vấn tiếng Trung trên CSDL thật: kho 40.138 → 46.335 repo
         đã có nhãn AI / luật; chạy lại không đổi bỏ qua ngay; luật gốc gắn lại vẫn còn 220 / 220; đọc tay 20: 16 đúng,
         4 chỉ nhắc 电商 như một công dụng; trình duyệt: xem trước "Giáo dục" 110 repo, lọc nhóm riêng 219 repo
   - [x] PR Nagias/oss-radar#24, CI xanh, gộp; CSDL thật đã nâng cấp (app của chủ dự án tự `migrate` khi mở)
-- [ ] F-016 gói D `feat/f016-goi-d-ho-so-mau` — kế hoạch `docs/plans/2026-12-02-f016-goi-d.md`
+- [x] F-016 gói D `feat/f016-goi-d-ho-so-mau` — kế hoạch `docs/plans/2026-12-02-f016-goi-d.md`
   - [x] Test đỏ trước; `interests/profiles.py` (xuất, kiểm + xem trước, áp dụng), 5 hồ sơ mẫu, trang Mục quan tâm
   - [x] Kiểm chứng: `poe check` (1.194 test); bản sao CSDL thật (1 nhóm riêng, 35 truy vấn của chủ dự án), gửi yêu cầu
         web thật qua các view: tải hồ sơ (đủ nhóm riêng và 35 truy vấn); mẫu "Chỉ marketing" xem trước 7 nhóm sẽ tắt,
         chưa đổi gì, áp dụng thì tắt đúng 7 nhóm; nhập lại file vừa tải về đúng như cũ, không sinh trùng; hồ sơ hỏng
         bị từ chối (400, có câu báo)
-  - [ ] PR, CI xanh, gộp
+  - [x] PR Nagias/oss-radar#25, CI xanh, gộp (không có migration)
+
+## Chốt bản final (2026-12-02) — kế hoạch 7 PR chủ dự án duyệt ngày 2026-12-02
+
+Chủ dự án chốt: F-009 chỉ báo trong app; F-008 làm cả Exa và Tavily (chủ dự án tự điền khoá); thanh Góc nhìn do Claude
+hoàn thiện và gộp. Duyệt kế hoạch = duyệt thiết kế F-009, F-003, F-008.
+
+- [ ] PR 0 `feat/thanh-goc-nhin` — Góc nhìn đã lưu chuyển từ thanh bên vào thẻ lọc trang Khám phá; dọn checklist
+- [ ] PR 1 — F-014 lọc kết quả kém (gói 2 của bộ luật)
+- [ ] PR 2 — F-015 điểm gợi ý và tab Gợi ý (gói 4 của bộ luật)
+- [ ] PR 3 — F-009 "Mới hôm nay" trong app
+- [ ] PR 4 — F-003 làm giàu: contributor, tổ chức uy tín
+- [ ] PR 5 — F-008 nguồn tìm phụ Exa, Tavily
+- [ ] PR 6 — chốt: kiểm lượt hằng ngày thật, bấm tay các trang mới, README cho người dùng mới

@@ -114,6 +114,14 @@
       <p class="notice">Chỉ hiện repo của <a href="{% url 'discovery:scan_detail' filters.scan %}">lần quét #{{ filters.scan }}</a>.</p>
     {% endif %}
   </form>
+
+  <div class="saved-views">
+    <span class="saved-views-label">Góc nhìn</span>
+    <nav class="saved-views-list" aria-label="Góc nhìn đã lưu">
+      {% for item in saved_views %}<a class="chip" href="{{ item.url }}" title="{{ item.summary }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.view.name }}</a>{% endfor %}
+      <a class="btn btn-ghost btn-sm" href="{% url 'browse:views' %}">Quản lý</a>
+    </nav>
+  </div>
 </section>
 
 {% if chips %}

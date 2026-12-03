@@ -250,6 +250,10 @@ rủi ro gì). Quy tắc làm việc hằng ngày ("làm việc X thì đi đư�
   `render_to_string(..., request=...)` cũng chạy nó → cần CSDL.
 - **Đã loại:** template tag tự truy vấn CSDL (giấu truy vấn trong template, trái "template không chứa logic"); lưu góc
   nhìn trong trình duyệt (`localStorage`) — mất khi đổi trình duyệt / xoá dữ liệu, và test không kiểm được.
+- **Cập nhật 2026-12-02:** danh sách góc nhìn chuyển từ thanh bên vào thẻ lọc của trang Khám phá (chỉ trang đó
+  cần), nên `views.explore` truyền thẳng `services.saved_views(filters)` và `browse/context_processors.py` bị bỏ.
+  Đường "context processor mỏng" vẫn là đường đúng cho dữ liệu cần ở mọi trang; F-009 (chấm "mới" ở thanh bên)
+  sẽ dùng lại.
 
 ### QĐ-21 — Service lớn tách module, `services.py` vẫn là cửa duy nhất
 - `features/rising/services.py` dài 1.670 dòng (nợ D-009): khó đọc, agent dễ sửa nhầm chỗ.

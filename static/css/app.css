@@ -123,8 +123,6 @@ p { margin: 0 0 10px; }
 }
 .nav-item:hover { background: var(--surface-3); color: var(--text); text-decoration: none; }
 .nav-item[aria-current="page"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 0 0 1px var(--border); }
-.sidebar-section { display: flex; flex-direction: column; gap: 2px; }
-.sidebar-heading { margin: 0 10px 4px; font-size: 12px; font-weight: 500; color: var(--faint); }
 .sidebar-foot { margin: auto 10px 0; font-size: 12px; color: var(--faint); line-height: 1.5; }
 
 .main { width: 100%; max-width: 1240px; padding: 36px 44px 72px; }
@@ -138,9 +136,9 @@ p { margin: 0 0 10px; }
     overflow-x: auto;
   }
   .brand { padding: 0; flex: none; }
-  .sidebar-nav, .sidebar-section { flex-direction: row; flex: none; }
+  .sidebar-nav { flex-direction: row; flex: none; }
   .nav-item { white-space: nowrap; padding: 6px 12px; border-radius: 999px; }
-  .sidebar-heading, .sidebar-foot { display: none; }
+  .sidebar-foot { display: none; }
   .main { padding: 24px 16px 56px; }
   h1 { font-size: 21px; }
 }
@@ -252,6 +250,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); widt
 .report-line { margin: -8px 0 16px; }
 .save-view input[type="text"] { width: 320px; max-width: 100%; }
 .save-view .inline-form, .save-view p { margin-top: 12px; }
+
+.saved-views {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+}
+.saved-views-label { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.saved-views-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chip[aria-current="page"] { background: var(--primary); color: var(--primary-text); border-color: var(--primary); font-weight: 500; }
+.chip[aria-current="page"]:hover { background: var(--primary); color: var(--primary-text); opacity: 0.88; }
 
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 0 0 16px; overflow-x: auto; overflow-y: hidden; }
 .tabs a {

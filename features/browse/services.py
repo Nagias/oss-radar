@@ -493,7 +493,7 @@ def _languages() -> list[str]:
 
 @dataclass(frozen=True, slots=True)
 class ViewLink:
-    """Một góc nhìn ở thanh bên / trang quản lý: link mở nó, có đang mở không, tóm tắt bộ lọc."""
+    """Một góc nhìn ở Khám phá / trang quản lý: link mở nó, có đang mở không, tóm tắt bộ lọc."""
 
     view: SavedView
     url: str

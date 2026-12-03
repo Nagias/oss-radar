@@ -19,7 +19,7 @@ test ở đâu, đang nợ gì.
 | F-006 | Chấm điểm Chất lượng / Tiềm năng có giải thích, lọc star giả (ẩn "Nghi cao", có nút hiện), hồ sơ chủ repo cho rising star | Chạy thật | `features/scoring/` | Cột điểm ở trang Khám phá `/`, chi tiết lượt `/rising/runs/<id>/` và `/scans/<id>/`; bước "Lấy hồ sơ chủ repo" của lượt hằng ngày | `features/scoring/tests/`, `features/rising/tests/test_owners.py` | — |
 | F-010 | Phân loại repo theo nhóm bằng AI (Gemini qua 9router) + trang Kho repo lọc và sắp toàn kho | Chạy thật | `features/taxonomy/`, `features/browse/` | Web `/?tab=all` (tab Toàn kho của Khám phá); nhãn ở mọi bảng repo; lệnh `manage.py classify` | `features/taxonomy/tests/`, `features/browse/tests/` | — |
 | F-011 | Trending mọi cỡ: repo từ 1.000 star (và repo nhỏ tăng mạnh) tăng ≥ 200 star và ≥ 2% trong 7 ngày, xác minh bằng lịch sử star chính thức, ngân sách riêng | Chạy thật | `features/rising/` | Bước 7 "Xác minh trending" của lượt hằng ngày; tab Trending ở `/` (Khám phá); cột Trending ở `/rising/watch/`; lệnh `manage.py daily` | `features/rising/tests/test_trending.py`, `test_growth.py` | — |
-| F-012 | Trang Khám phá: 3 tab Trending / Đang lên / Toàn kho chung ô tìm (nhiều từ, cả chủ đề) và bộ lọc, chip gỡ từng ô; Góc nhìn đã lưu ở thanh bên; so sánh và sắp theo mốc 7 / 14 / 30 ngày | Chạy thật | `features/browse/` | Web `/` (`?tab=trending\|rising\|all`, `&window=14\|30`), `/views/`; thanh bên mục Góc nhìn; `/repos/`, `/rising/` cũ chuyển hướng 302 | `features/browse/tests/test_explore.py`, `test_windows.py`, `test_saved_views.py`, `test_canonical.py`, `test_context_processor.py` | — |
+| F-012 | Trang Khám phá: 3 tab Trending / Đang lên / Toàn kho chung ô tìm (nhiều từ, cả chủ đề) và bộ lọc, chip gỡ từng ô; Góc nhìn đã lưu ngay trong thẻ lọc trang Khám phá; so sánh và sắp theo mốc 7 / 14 / 30 ngày | Chạy thật | `features/browse/` | Web `/` (`?tab=trending\|rising\|all`, `&window=14\|30`), `/views/`; hàng Góc nhìn trong thẻ lọc Khám phá; `/repos/`, `/rising/` cũ chuyển hướng 302 | `features/browse/tests/test_explore.py`, `test_windows.py`, `test_saved_views.py`, `test_canonical.py`, `test_saved_views_bar.py` | — |
 | F-004 | Repo Trung Quốc: 10 truy vấn theo dõi tiếng Trung chạy cùng lượt hằng ngày (phần tìm); hai mức "Trung Quốc" / "Tiếng Trung" có lý do, nhãn trên dòng, ô lọc "Chỉ repo Trung Quốc" (gói 3) | Chạy thật | `features/rising/`, `features/scoring/`, `features/browse/` | Trang `/rising/watch/` (dòng 17–26); ô "Chỉ repo Trung Quốc" ở `/` (`&china=on`); nhãn trên mọi dòng Khám phá | `features/rising/tests/test_watch_seed_china.py`, `features/scoring/tests/test_china.py`, `features/browse/tests/test_china_filter.py` | — |
 | F-013 | Phân loại bằng luật từ khoá, không cần AI: repo chưa có nhãn được luật gắn nhãn (ghi rõ nguồn luật / AI, không ghi đè AI), chạy cho cả kho trong lượt hằng ngày | Chạy thật | `features/taxonomy/` | Bước "Phân loại repo" của lượt hằng ngày; lệnh `manage.py classify --rules`, `--compare-rules` | `features/taxonomy/tests/test_rules.py`, `test_keywords.py`, `test_rule_labelling.py`, `features/rising/tests/test_classify_step.py` | — |
 | F-016 | Hồ sơ quan tâm — gói A: bật / tắt nhóm phân loại; repo chỉ thuộc nhóm đã tắt bị ẩn (xét theo từng lớp) ở trang Khám phá và chi tiết lượt, có nút hiện lại; gói B: truy vấn theo dõi gắn với nhóm, nhóm tắt thì truy vấn của nó nghỉ, nút tăng mức quét kèm ước tính tối đa; gói C: nhóm riêng ở lớp "Làm được gì" gắn bằng từ khoá; gói D: hồ sơ mẫu, xuất / nhập hồ sơ | Chạy thật (đủ 4 gói) | `features/interests/`, `features/rising/`, `features/browse/` | Web `/interests/` (thanh bên Mục quan tâm), `/interests/raise/`, `/interests/export/`, `/interests/import/`; ô "Hiện cả repo của nhóm đã tắt" ở `/` (`&show_disabled=on`); cột Nhóm và ô "Thuộc nhóm" ở `/rising/watch/` | `features/interests/tests/`, `features/browse/tests/test_disabled_groups.py`, `features/rising/tests/test_watch_groups.py`, `test_views.py`, `features/taxonomy/tests/test_custom_groups.py`, `features/browse/tests/test_custom_groups_filter.py`, `features/interests/tests/test_profiles.py` | — |
@@ -156,7 +156,7 @@ test ở đâu, đang nợ gì.
     của Trending / Đang lên vẫn chọn theo luật 7 ngày (trang ghi rõ khi mốc khác 7). Ô này giữ khi chuyển tab, có chip
     gỡ, chỉ ghi vào góc nhìn khi khác 7. Số 14 ngày là cột `RisingCheck.gain_14d` (migration `rising/0007` điền lại từ
     chuỗi 30 ngày đã lưu, không gọi GitHub).
-  - Đặt tên rồi bấm **Lưu góc nhìn**; góc nhìn hiện ở thanh bên (mục Góc nhìn), bấm là mở lại. Đổi bộ lọc khi đang mở
+  - Đặt tên rồi bấm **Lưu góc nhìn**; góc nhìn hiện ngay trong thẻ lọc trang Khám phá (hàng Góc nhìn), bấm là mở lại. Đổi bộ lọc khi đang mở
     một góc thì có nút "Cập nhật «tên»". Trang **Quản lý** (`/views/`) để đổi tên, xoá (có hỏi lại).
   - Báo cáo rising cũ thành trang chi tiết từng lượt (`/rising/runs/<id>/`), mở từ trang Theo dõi.
 - **Luồng chạy:** view `explore` → `BrowseForm.filters()` → `services.explore`:
@@ -165,7 +165,7 @@ test ở đâu, đang nợ gì.
     đã xác minh của báo cáo mới nhất, đã chấm điểm kèm số tăng) → ẩn "Nghi cao" → sắp → 25 dòng/trang.
   - Góc nhìn: `filters.canonical_query` (thứ tự cố định, bỏ mặc định, bỏ `page` / `scan` / `view`) → `SavedView`;
     `SavedViewForm` kiểm tên (≤ 60 ký tự, không trùng kể cả khác hoa thường) và bộ lọc (qua `BrowseForm`), tối đa 50.
-  - Thanh bên: `context_processors.sidebar` → `services.saved_views(current)` (QĐ-23).
+  - Hàng Góc nhìn: `views.explore` gọi trực tiếp `services.saved_views(filters)` đưa vào thẻ lọc của `explore.html` (không đặt ở thanh bên mọi trang).
 - **Thành phần:** `features/browse/filters.py` (`BrowseFilters`, tab, cách sắp, `params`, `canonical_query`,
   `without`), `services.explore`, `tab_links`, `active_chips`, `save_state`, `saved_views`, `save_view`,
   `update_view`, `delete_view`; `models.SavedView` (migration `browse/0001`); templates `explore.html`,
@@ -177,9 +177,9 @@ test ở đâu, đang nợ gì.
 - **Kiểm chứng tự động:** `features/browse/tests/test_explore.py` (tập repo từng tab, lọc chung, tìm nhiều từ, cách
   sắp, ẩn "Nghi cao", trang trống, chia trang, số câu truy vấn cố định, link tab, chip), `test_windows.py` (mốc 7 / 14 /
   30 ngày), `features/rising/tests/test_gain_14d_migration.py`, `test_saved_views.py`,
-  `test_canonical.py`, `test_context_processor.py`, `features/rising/tests/test_views.py` (chi tiết lượt, chuyển
+  `test_canonical.py`, `test_saved_views_bar.py`, `features/rising/tests/test_views.py` (chi tiết lượt, chuyển
   hướng), `test_report.py` (`latest_report_rows`).
-- **Kiểm chứng tay:** mở `/`, chuyển tab, gõ "video agent", lưu góc nhìn, mở lại từ thanh bên.
+- **Kiểm chứng tay:** mở `/`, chuyển tab, gõ "video agent", lưu góc nhìn, mở lại từ hàng Góc nhìn trong thẻ lọc.
 - **Nợ liên quan:** D-010 (JS chưa có test tự động).
 
 ### F-011 — Trending mọi cỡ
